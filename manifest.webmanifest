@@ -1,0 +1,13 @@
+{
+  "name": "Jogos do Simão",
+  "short_name": "Jogos do Simão",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b5d2a",
+  "theme_color": "#0b5d2a",
+  "icons": [
+    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
