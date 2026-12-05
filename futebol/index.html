@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b3d1f">
+<title>Simão Dias 19 · Futebol 27</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b3d1f;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.hidden{display:none!important}
+
+/* HUD */
+#hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:14px;font-weight:800;font-size:22px;z-index:5;white-space:nowrap}
+#hud .badge{width:22px;height:22px;border-radius:50%;border:3px solid #fff;display:inline-block}
+#hud .tn{font-size:13px;font-weight:700;opacity:.9;max-width:90px;overflow:hidden;text-overflow:ellipsis}
+#clock{font-size:15px;background:#fff;color:#111;border-radius:8px;padding:2px 7px;margin-left:4px;font-variant-numeric:tabular-nums}
+#clock.gold{background:#ffd23f}
+#pauseBtn{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:48px;height:48px;border-radius:50%;border:none;background:rgba(0,0,0,.55);font-size:22px;z-index:6}
+
+/* Controlos */
+#controls{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:220px;height:200px;z-index:6;pointer-events:none}
+.cbtn{position:absolute;border-radius:50%;border:4px solid rgba(255,255,255,.85);font-weight:900;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:auto;touch-action:none;box-shadow:0 6px 0 rgba(0,0,0,.35);transition:transform .05s}
+.cbtn span{font-size:30px;line-height:1}
+.cbtn small{font-size:13px;letter-spacing:.5px;margin-top:3px}
+.cbtn.down{transform:translateY(4px) scale(.96);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+#bShoot{right:0;bottom:0;width:120px;height:120px;background:rgba(230,57,70,.85)}
+#bPass{right:128px;bottom:6px;width:88px;height:88px;background:rgba(29,120,230,.85)}
+#bPass span{font-size:24px}
+.defend #bShoot,.defend #bPass{background:rgba(255,160,20,.88)}
+
+/* Ecrãs */
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at center,rgba(20,110,50,.92),rgba(5,40,18,.97));overflow-y:auto;touch-action:pan-y}
+.screen.see{background:rgba(0,0,0,.6)}
+h1.logo{font-size:clamp(40px,10vw,86px);margin:0;text-align:center;line-height:1;font-weight:900;letter-spacing:2px;color:#ffd23f;text-shadow:0 6px 0 #b8860b,0 10px 20px rgba(0,0,0,.5);transform:rotate(-4deg)}
+h2{font-size:clamp(26px,6vw,40px);margin:4px 0 14px;text-align:center}
+.sub{opacity:.9;margin:6px 0 18px;font-size:18px;text-align:center}
+.big{display:block;width:min(340px,86vw);margin:8px auto;padding:16px 20px;font-size:24px;font-weight:900;border:none;border-radius:18px;background:#ffd23f;color:#222;box-shadow:0 6px 0 #b8860b}
+.big.blue{background:#3aa0ff;color:#fff;box-shadow:0 6px 0 #1b5fa8}
+.big.grey{background:#e9eef2;color:#223;box-shadow:0 6px 0 #9aa}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #b8860b}
+.logo27{display:inline-block;margin-top:10px;background:#fff;color:#0b3d1f;font-weight:900;font-size:clamp(18px,4vw,28px);letter-spacing:4px;padding:4px 14px;border-radius:10px;transform:rotate(-4deg)}
+.mgrid{display:grid;grid-template-columns:1fr;gap:0 14px}
+@media(min-width:720px){.mgrid{grid-template-columns:1fr 1fr}.mgrid .big{width:330px}}
+.mgrid .big{font-size:20px;padding:14px 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chip{padding:10px 16px;border-radius:999px;border:3px solid rgba(255,255,255,.6);background:rgba(0,0,0,.25);font-weight:800;font-size:18px}
+.chip.on{background:#ffd23f;color:#222;border-color:#fff}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:min(720px,94vw);margin:8px 0}
+.team{border:3px solid transparent;background:rgba(0,0,0,.3);border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.team.on{border-color:#ffd23f;background:rgba(255,210,63,.18)}
+.team.off{opacity:.3}
+.crest{width:54px;height:54px;border-radius:50% 50% 46% 46%;border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:26px}
+.team b{font-size:15px;text-align:center}
+.stars{font-size:12px;opacity:.95;text-align:center;line-height:1.3}
+.label{font-weight:800;margin-top:10px;opacity:.85;font-size:16px;text-transform:uppercase;letter-spacing:1px}
+.trophies{font-size:20px;margin-top:10px}
+.help{max-width:560px;font-size:19px;line-height:1.5;background:rgba(0,0,0,.3);padding:16px 20px;border-radius:16px}
+.help p{margin:8px 0}
+.bracket{width:min(440px,92vw)}
+.round{display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.3);border-radius:14px;padding:12px 14px;margin:8px 0;font-size:18px;font-weight:700;gap:10px}
+.round.cur{outline:3px solid #ffd23f}
+.round .res{font-weight:900}
+.mini{width:18px;height:18px;border-radius:50%;border:2px solid #fff;display:inline-block;vertical-align:middle;margin-right:6px}
+.result{font-size:clamp(40px,10vw,64px);font-weight:900;margin:0}
+.score{font-size:48px;font-weight:900;margin:8px 0;display:flex;align-items:center;gap:14px}
+.topbar{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px}
+.back{background:rgba(0,0,0,.35);border:none;border-radius:12px;padding:8px 14px;font-size:18px;font-weight:800}
+#rotateTip{font-size:14px;opacity:.75;margin-top:10px;text-align:center}
+#ui{z-index:2;touch-action:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 62%,rgba(0,0,0,.30) 100%)}
+#gl{z-index:1;background:#0b3d1f}
+#hud{background:linear-gradient(180deg,#14213d,#0a1228);border:2px solid rgba(255,255,255,.25);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#hud .badge{width:auto;height:auto;border:none;border-radius:0;display:inline-flex;align-items:center}
+#hud .badge svg{display:block}
+#hud #hs,#hud #as{background:#fff;color:#111;border-radius:6px;padding:0 8px;min-width:30px;text-align:center}
+#clock{background:#ffd23f}
+.crestc{display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.crestc svg{display:block}
+.mi{display:inline-block;vertical-align:middle;margin-right:8px}
+.mi svg{display:block}
+.fl{line-height:1}
+#noGL{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:20px;background:#0b3d1f}
+
+/* v3: grafismo de TV e navegação */
+.screen{justify-content:flex-start}
+.screen>:first-child:not(.topbar),.screen>.topbar+*{margin-top:auto}
+.screen>:last-child{margin-bottom:auto}
+.topbar{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:12}
+.back{background:rgba(0,0,0,.55);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:14px;padding:10px 16px;font-size:20px;font-weight:900}
+#hud{left:max(12px,env(safe-area-inset-left));transform:none;top:max(10px,env(safe-area-inset-top));padding:0;gap:0;border-radius:10px;overflow:hidden;background:#0d1530;border:none;box-shadow:0 6px 18px rgba(0,0,0,.5);font-size:20px}
+#hud>*{padding:6px 7px}
+#hud .badge{padding:4px 4px 4px 8px}
+#hud #hs,#hud #as{border-radius:0;background:#fff;min-width:32px;padding:6px 8px}
+#hud .sep{background:#fff;color:#999;padding:6px 0}
+#clock{border-radius:0;margin:0;background:#ffd23f;color:#111;font-size:16px;padding:9px 9px}
+#hud .live{background:#e63946;color:#fff;font-size:11px;letter-spacing:1px;padding:10px 6px;font-weight:900}
+#banner{position:fixed;left:0;bottom:22%;z-index:7;display:flex;align-items:stretch;transform:translateX(-110%);transition:transform .45s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+#banner.on{transform:translateX(0)}
+#banner .bk{background:#ffd23f;color:#111;font-weight:900;font-size:clamp(22px,4vw,40px);padding:10px 18px 10px max(18px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px;font-style:italic}
+#banner .bt{background:#0d1530;color:#fff;font-weight:800;font-size:clamp(16px,2.6vw,26px);padding:10px 22px;display:flex;align-items:center;gap:10px}
+#banner svg{display:block}
+#exitBtn{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(66px,calc(env(safe-area-inset-right) + 56px));width:48px;height:48px;border-radius:50%;border:none;background:rgba(0,0,0,.55);font-size:22px;z-index:6;color:#fff}
+/* v5: finta, estatísticas, conquistas, carreira */
+#controls{height:230px}
+#bSkill{right:18px;bottom:134px;width:78px;height:78px;background:rgba(150,80,230,.88)}
+#bSkill span{font-size:22px}#bSkill small{font-size:11px}
+.big.gold{background:linear-gradient(180deg,#ffe27a,#f2b705);color:#3a2500;box-shadow:0 6px 0 #a87400;width:min(674px,86vw);font-size:26px}
+.stats{width:min(440px,92vw);background:rgba(0,0,0,.35);border-radius:14px;padding:8px 12px;margin:6px auto}
+.srow{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px;font-weight:800;margin:6px 0;font-size:17px}
+.srow .lb{text-align:center;font-size:12px;opacity:.85;text-transform:uppercase;letter-spacing:1px}
+.bar{height:7px;border-radius:4px;background:#3aa0ff;margin-top:3px;overflow:hidden}.bar i{display:block;height:100%;background:#ffd23f}
+.scorers{font-size:14px;opacity:.95;text-align:center;margin:4px 0}
+.motm{margin:6px auto;text-align:center;font-weight:900;color:#ffd23f;font-size:17px}
+.pcard{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#2b1a00,#7a5600 60%,#f2c94c);border-radius:18px;padding:14px 18px;width:min(540px,92vw);margin:6px auto;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.pcard .ovr{font-size:46px;font-weight:900;line-height:1;color:#fff8dc;text-align:center}
+.pcard .ovr small{display:block;font-size:12px;letter-spacing:2px}
+.pcard .nm{font-size:24px;font-weight:900}
+.pcard .st{font-size:14px;opacity:.95;margin-top:3px}
+table.lg{width:min(540px,92vw);margin:8px auto;border-collapse:collapse;background:rgba(0,0,0,.3);border-radius:12px;overflow:hidden;font-size:15px}
+table.lg th,table.lg td{padding:6px 5px;text-align:center}
+table.lg td.n{text-align:left}
+table.lg tr.me{background:rgba(255,210,63,.25);font-weight:900}
+table.lg th{font-size:12px;opacity:.8}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:min(720px,94vw)}
+.ach{background:rgba(0,0,0,.3);border-radius:14px;padding:10px;text-align:center;border:2px solid transparent}
+.ach.on{border-color:#ffd23f;background:rgba(255,210,63,.15)}
+.ach .ic{font-size:34px}.ach.off .ic{filter:grayscale(1);opacity:.35}
+.ach b{display:block;font-size:14px;margin-top:4px}.ach small{font-size:12px;opacity:.8}
+.tots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 12px}
+.tots span{background:rgba(0,0,0,.3);border-radius:10px;padding:6px 10px;font-weight:800}
+#toast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translate(-50%,-180%);z-index:30;background:#0d1530;border:3px solid #ffd23f;color:#fff;font-weight:900;padding:10px 18px;border-radius:14px;transition:transform .4s,opacity .4s;opacity:0;pointer-events:none;font-size:18px;white-space:nowrap}
+#toast.on{transform:translate(-50%,0);opacity:1}
+.offer{display:flex;align-items:center;justify-content:center;gap:8px}
+/* v6: jogo online */
+.big.teal{background:#2ec4b6;color:#05312c;box-shadow:0 6px 0 #1a7f75;width:min(674px,86vw);font-size:24px}
+.code{font-size:clamp(54px,14vw,84px);font-weight:900;letter-spacing:14px;background:#fff;color:#0b3d1f;border-radius:18px;padding:6px 10px 6px 24px;margin:6px auto;text-align:center}
+#onCode{display:block;margin:10px auto;width:250px;font-size:46px;font-weight:900;letter-spacing:12px;text-align:center;text-transform:uppercase;border-radius:16px;border:4px solid #ffd23f;padding:8px;background:#fff;color:#0b3d1f;-webkit-user-select:text;user-select:text;touch-action:manipulation}
+.onteams{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));max-height:38vh;overflow-y:auto}
+.onteams .team{padding:6px 4px}.onteams .team b{font-size:13px}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="ui"></canvas>
+<div id="noGL" class="hidden"><div>😕 Este aparelho não consegue mostrar o jogo em 3D.<br><br><a href="../" style="color:#ffd23f">← Voltar aos jogos</a></div></div>
+
+<div id="hud" class="hidden">
+  <span class="badge" id="hb"></span><span class="tn" id="hn"></span>
+  <span id="hs">0</span><span class="sep">-</span><span id="as">0</span>
+  <span class="tn" id="an"></span><span class="badge" id="ab"></span>
+  <span id="clock">2:00</span><span class="live">AO VIVO</span>
+</div>
+<div id="banner"><div class="bk" id="bk">GOLO!</div><div class="bt" id="bt"></div></div>
+<button id="exitBtn" class="hidden" aria-label="Sair para o menu">🏠</button>
+<button id="pauseBtn" class="hidden" aria-label="Pausa">⏸</button>
+
+<div id="controls" class="hidden">
+  <div class="cbtn" id="bSkill"><span>✨</span><small id="lSkill">FINTA</small></div>
+  <div class="cbtn" id="bPass"><span>➜</span><small id="lPass">PASSE</small></div>
+  <div class="cbtn" id="bShoot"><span>⚽</span><small id="lShoot">REMATE</small></div>
+</div>
+
+<!-- Menu principal -->
+<div class="screen" id="sMenu">
+  <h1 class="logo">SIMÃO DIAS 19</h1>
+  <div class="logo27">FUTEBOL 27</div>
+  <p class="sub">Seleções e clubes ⚽</p>
+  <button class="big gold" data-go="career">⭐ Carreira do Simão</button>
+  <button class="big teal" data-go="online">🌐 Jogar com um amigo</button>
+  <div class="mgrid">
+  <button class="big" data-go="quick" data-lg="sel">⚡ Jogo Rápido · Seleções</button>
+  <button class="big" data-go="quick" data-lg="clu">⚡ Jogo Rápido · Clubes</button>
+  <button class="big blue" data-go="cup" data-lg="sel">🏆 Torneio · Seleções</button>
+  <button class="big blue" data-go="cup" data-lg="clu">🏆 Torneio · Clubes</button>
+  </div>
+  <button class="big grey" data-go="help">❓ Como Jogar</button>
+  <div class="row" style="margin-top:12px">
+    <button class="chip" id="soundBtn">🔊 Som: Ligado</button>
+    <button class="chip" data-go="ach">🏅 Conquistas</button>
+    <button class="chip" id="fsBtn">⛶ Ecrã inteiro</button>
+  </div>
+  <div class="trophies" id="trophies"></div>
+  <a href="../" style="color:#cfe;margin-top:12px;font-size:15px">← Todos os jogos</a>
+</div>
+
+<!-- Escolha de equipas -->
+<div class="screen hidden" id="sTeams">
+  <div class="topbar"><button class="back" data-go="menu">← Voltar</button></div>
+  <h2 id="tTitle">Escolhe a tua equipa</h2>
+  <div class="teams" id="teamGrid"></div>
+  <div id="setup">
+    <div class="label" style="text-align:center">Dificuldade</div>
+    <div class="row" id="diffRow"></div>
+    <div id="durWrap"><div class="label" style="text-align:center">Duração</div>
+    <div class="row" id="durRow"></div></div>
+  </div>
+  <button class="big" id="nextBtn">Seguinte ➜</button>
+</div>
+
+<!-- Torneio -->
+<div class="screen hidden" id="sCup">
+  <div class="topbar"><button class="back" data-go="menu">← Voltar</button></div>
+  <h2 id="cupTitle">🏆 Taça</h2>
+  <div class="bracket" id="bracket"></div>
+  <button class="big" id="cupPlay">Jogar! ⚽</button>
+  <button class="big grey" data-go="menu">Sair do torneio</button>
+</div>
+
+<!-- Como jogar -->
+<div class="screen hidden" id="sHelp">
+  <div class="topbar"><button class="back" data-go="menu">← Voltar</button></div>
+  <h2>Como Jogar</h2>
+  <div class="help">
+    <p>🕹️ <b>Mexer:</b> põe o dedo no lado esquerdo do ecrã e arrasta. Arrasta até ao fim para correr mais depressa.</p>
+    <p>⚽ <b>Rematar:</b> carrega e segura o botão vermelho para ganhar força, depois larga! Aponta com o dedo esquerdo para os cantos da baliza.</p>
+    <p>➜ <b>Passe:</b> o botão azul passa a bola ao colega para onde estás a apontar. <b>Segura</b> o botão azul para um passe em profundidade, para o colega correr para a baliza.</p>
+    <p>✨ <b>Finta:</b> o botão roxo faz uma finta rápida e foge aos adversários. A defender, chama um colega para pressionar.</p>
+    <p>🦶 <b>Roubar a bola:</b> quando o adversário tem a bola, os botões ficam laranja. Chega perto e carrega para fazer um carrinho!</p>
+    <p>🌐 <b>Jogar com um amigo:</b> um tablet carrega em “Criar sala” e aparece um código de 4 letras. O amigo carrega em “Entrar numa sala” e escreve esse código. Não há chat nem desconhecidos.</p>
+    <p>⭐ O jogador com o <b>anel amarelo e a seta</b> é o teu. Depois de cada golo há repetição: toca no ecrã para saltar.</p>
+  </div>
+  <button class="big" data-go="menu" style="margin-top:16px">Percebi!</button>
+</div>
+
+<!-- Pausa -->
+<div class="screen see hidden" id="sPause">
+  <h2>Pausa</h2>
+  <button class="big" id="resumeBtn">▶ Continuar</button>
+  <button class="big grey" id="restartBtn">↻ Recomeçar</button>
+  <button class="big grey" id="quitBtn">🏠 Sair para o menu</button>
+</div>
+
+<!-- Fim de jogo -->
+<div class="screen see hidden" id="sEnd">
+  <p class="result" id="endTitle">Vitória!</p>
+  <div class="score" id="endScore"></div>
+  <p class="sub" id="endSub"></p>
+  <div id="endStats"></div>
+  <button class="big" id="endMain">Jogar outra vez</button>
+  <button class="big grey" id="endMenu">🏠 Menu</button>
+</div>
+
+<!-- Carreira -->
+<div class="screen hidden" id="sCareer">
+  <div class="topbar"><button class="back" data-go="menu">← Voltar</button></div>
+  <h2>⭐ Carreira do Simão</h2>
+  <div id="careerBox"></div>
+</div>
+
+<!-- Conquistas -->
+<div class="screen hidden" id="sAch">
+  <div class="topbar"><button class="back" data-go="menu">← Voltar</button></div>
+  <h2>🏅 Conquistas</h2>
+  <div id="achBox"></div>
+  <button class="big" data-go="menu" style="margin-top:14px">OK</button>
+</div>
+
+<!-- Online -->
+<div class="screen hidden" id="sOnline">
+  <div class="topbar"><button class="back" data-go="menu">← Voltar</button></div>
+  <h2>🌐 Jogar com um amigo</h2>
+  <div id="onBox"></div>
+</div>
+
+<!-- Intervalo -->
+<div class="screen see hidden" id="sHalf">
+  <h2>⏱ Intervalo</h2>
+  <div class="score" id="halfScore"></div>
+  <div id="halfStats"></div>
+  <button class="big" id="halfGo">▶ 2.ª parte</button>
+</div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="dados.js"></script>
+<script src="emblemas.js"></script>
+<script src="render3d.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>

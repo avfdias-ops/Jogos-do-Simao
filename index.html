@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b2a6b">
+<title>Jogos do Simão</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;background:linear-gradient(160deg,#1b2a6b,#4b1d78);display:flex;flex-direction:column;align-items:center;padding:28px 16px}
+h1{font-size:clamp(36px,8vw,64px);margin:10px 0 4px;text-shadow:0 5px 0 rgba(0,0,0,.25)}
+p{opacity:.85;font-size:18px;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;width:min(900px,100%)}
+a.card{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#fff;background:linear-gradient(160deg,#1f9e4a,#0b5d2a);border-radius:24px;padding:26px 16px;box-shadow:0 8px 0 rgba(0,0,0,.3);transition:transform .1s}
+a.card:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.card .ic{font-size:72px;line-height:1}
+.card b{font-size:28px}
+.card span{opacity:.9;font-size:16px;text-align:center}
+.card.soon{background:rgba(255,255,255,.1);box-shadow:none;pointer-events:none;opacity:.7}
+</style>
+</head>
+<body>
+<h1>🎮 Jogos do Simão</h1>
+<p>Escolhe um jogo!</p>
+<div class="grid">
+  <a class="card" href="futebol/"><div class="ic">⚽</div><b>Simão Dias 19</b><span>Futebol 27: seleções e clubes</span></a>
+  <a class="card" href="mapa/" style="background:linear-gradient(160deg,#ffb347,#ff6a3d)"><div class="ic">🌍</div><b>Mapa do Mundo da Bola</b><span>Bandeiras, capitais e países do futebol</span></a>
+  <a class="card soon"><div class="ic">🧠</div><b>Em breve</b><span>Mais jogos a caminho...</span></a>
+</div>
+</body>
+</html>
