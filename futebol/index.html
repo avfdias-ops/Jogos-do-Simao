@@ -7,6 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b3d1f">
 <title>Simão Dias 19 · Futebol 27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
 <style>
 *{box-sizing:border-box}
@@ -73,7 +76,7 @@ h2{font-size:clamp(26px,6vw,40px);margin:4px 0 14px;text-align:center}
 .back{background:rgba(0,0,0,.35);border:none;border-radius:12px;padding:8px 14px;font-size:18px;font-weight:800}
 #rotateTip{font-size:14px;opacity:.75;margin-top:10px;text-align:center}
 #ui{z-index:2;touch-action:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 62%,rgba(0,0,0,.30) 100%)}
-#gl{z-index:1;background:#0b3d1f}
+#gl{z-index:1;background:#0b3d1f;visibility:visible!important}
 #hud{background:linear-gradient(180deg,#14213d,#0a1228);border:2px solid rgba(255,255,255,.25);box-shadow:0 4px 14px rgba(0,0,0,.45)}
 #hud .badge{width:auto;height:auto;border:none;border-radius:0;display:inline-flex;align-items:center}
 #hud .badge svg{display:block}
@@ -142,6 +145,44 @@ table.lg th{font-size:12px;opacity:.8}
 #onCode{display:block;margin:10px auto;width:250px;font-size:46px;font-weight:900;letter-spacing:12px;text-align:center;text-transform:uppercase;border-radius:16px;border:4px solid #ffd23f;padding:8px;background:#fff;color:#0b3d1f;-webkit-user-select:text;user-select:text;touch-action:manipulation}
 .onteams{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));max-height:38vh;overflow-y:auto}
 .onteams .team{padding:6px 4px}.onteams .team b{font-size:13px}
+
+/* v8: grafismo novo — menus por cima do estádio 3D ao vivo */
+.screen{background:radial-gradient(ellipse at 50% 30%,rgba(10,24,60,.30) 0%,rgba(4,10,28,.72) 60%,rgba(2,6,18,.92) 100%)}
+.screen.see{background:radial-gradient(ellipse at center,rgba(4,10,28,.55),rgba(2,6,18,.88))}
+h1.logo{font-family:"Russo One",system-ui,sans-serif;font-weight:400;letter-spacing:3px;background:linear-gradient(180deg,#fff6c2 0%,#ffd23f 45%,#f29d00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 5px 0 #8a5a00) drop-shadow(0 12px 18px rgba(0,0,0,.6));animation:logoIn .8s cubic-bezier(.2,1.4,.4,1) both}
+h1.logo{padding:.14em .12em .02em}
+@keyframes logoIn{from{transform:rotate(-4deg) scale(.6);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}
+.logo27{font-family:"Russo One",system-ui,sans-serif;font-weight:400;background:linear-gradient(90deg,#ffffff,#dff6ff);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 -3px 0 rgba(0,0,0,.12)}
+h2{font-family:"Russo One",system-ui,sans-serif;font-weight:400;letter-spacing:1px;text-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.4)}
+.sub{text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.big{position:relative;overflow:hidden;background:linear-gradient(180deg,#ffe680 0%,#ffd23f 45%,#f5b800 100%);box-shadow:0 6px 0 #a87400,0 10px 22px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.6);transition:transform .08s,filter .15s}
+.big::before{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));border-radius:18px 18px 0 0;pointer-events:none}
+.big.blue{background:linear-gradient(180deg,#6cc0ff 0%,#3aa0ff 45%,#1f7fe0 100%);box-shadow:0 6px 0 #14529a,0 10px 22px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.45)}
+.big.grey{background:linear-gradient(180deg,#ffffff,#dfe6ee);box-shadow:0 6px 0 #8b98a8,0 10px 22px rgba(0,0,0,.35),inset 0 2px 0 #fff}
+.big.teal{background:linear-gradient(180deg,#6ff0e2 0%,#2ec4b6 50%,#1fa396 100%);box-shadow:0 6px 0 #146e65,0 10px 22px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5)}
+.big.gold{background:linear-gradient(180deg,#fff1a8 0%,#ffd23f 40%,#e89b00 100%);box-shadow:0 6px 0 #9a6200,0 0 0 3px rgba(255,236,150,.55),0 12px 28px rgba(255,190,0,.35),inset 0 2px 0 rgba(255,255,255,.7)}
+.big.gold::after,.big.teal::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.4s infinite;pointer-events:none}
+.big.teal::after{animation-delay:1.7s}
+@keyframes shine{0%,62%{left:-60%}100%{left:140%}}
+.big:active{transform:translateY(4px);filter:brightness(.97)}
+.chip{background:rgba(8,16,40,.55);border-color:rgba(255,255,255,.45);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.team{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:2px solid rgba(255,255,255,.14);box-shadow:0 6px 16px rgba(0,0,0,.3);transition:transform .12s,border-color .2s,background .2s}
+.team.on{border:3px solid #ffd23f;background:linear-gradient(180deg,rgba(255,210,63,.35),rgba(255,210,63,.08));box-shadow:0 0 0 3px rgba(255,210,63,.25),0 10px 24px rgba(0,0,0,.4);transform:translateY(-3px)}
+.round,.stats,table.lg,.help,.ach,.tots span{background:rgba(6,14,36,.62);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.result{font-family:"Russo One",system-ui,sans-serif;font-weight:400;background:linear-gradient(180deg,#fff,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 rgba(0,0,0,.45))}
+.score{font-family:"Russo One",system-ui,sans-serif;font-weight:400}
+#banner .bk,#banner .bt{font-family:"Russo One",system-ui,sans-serif;font-weight:400}
+#banner .bk{background:linear-gradient(180deg,#fff0a0,#ffd23f 50%,#f2a900);box-shadow:inset 0 2px 0 rgba(255,255,255,.6)}
+#banner .bt{background:linear-gradient(180deg,#1b2a5c,#0b1430)}
+.cbtn{border:3px solid rgba(255,255,255,.9);box-shadow:0 6px 0 rgba(0,0,0,.35),0 8px 20px rgba(0,0,0,.35),inset 0 3px 0 rgba(255,255,255,.35)}
+#bShoot{background:radial-gradient(circle at 35% 30%,#ff8a92,#e63946 55%,#a3121f)}
+#bPass{background:radial-gradient(circle at 35% 30%,#8cc8ff,#1d78e6 55%,#0d4a99)}
+#bSkill{background:radial-gradient(circle at 35% 30%,#d3a8ff,#9650e6 55%,#5b22a3)}
+.defend #bShoot,.defend #bPass{background:radial-gradient(circle at 35% 30%,#ffd28a,#ffa014 55%,#b86a00)}
+#hud{font-family:"Russo One",system-ui,sans-serif;font-weight:400}
+#toast{background:linear-gradient(180deg,#1b2a5c,#0b1430);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+#ui{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 60%,rgba(0,0,10,.34) 100%)}
+.pcard{box-shadow:0 0 0 3px rgba(255,226,122,.5),0 12px 28px rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
@@ -284,5 +325,6 @@ table.lg th{font-size:12px;opacity:.8}
 <script src="emblemas.js"></script>
 <script src="render3d.js"></script>
 <script src="jogo.js"></script>
+<script src="montra.js"></script>
 </body>
 </html>
