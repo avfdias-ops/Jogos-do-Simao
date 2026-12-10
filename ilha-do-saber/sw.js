@@ -1,6 +1,6 @@
 /* Ilha do Saber: funciona sem internet depois da 1.ª visita. Primeiro tenta a rede (para receber novidades). */
-const CACHE = 'ilha-saber-v1';
-const FICHEIROS = ['./', 'index.html', 'estilo.css', 'comum.js', 'conteudos.js', 'app.js', 'icone-180.png'];
+const CACHE = 'ilha-saber-v2';
+const FICHEIROS = ['./', 'index.html', 'estilo.css', 'comum.js', 'conteudos.js', 'conteudos2.js', 'conteudos3.js', 'app.js', 'icone-180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHEIROS)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
