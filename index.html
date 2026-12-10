@@ -37,7 +37,7 @@ a.card:nth-child(2){animation-delay:.1s}a.card:nth-child(3){animation-delay:.2s}
 @keyframes sobe{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 a.card:active{transform:translateY(7px);box-shadow:0 3px 0 rgba(0,0,0,.35),0 10px 20px rgba(0,0,0,.4)}
 a.card::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:brilho 4s infinite;pointer-events:none}
-a.card:nth-child(2)::after{animation-delay:2s}
+a.card:nth-child(2)::after{animation-delay:2s}a.card:nth-child(3)::after{animation-delay:1s}
 @keyframes brilho{0%,65%{left:-70%}100%{left:140%}}
 .arte{height:170px;display:block;width:100%}
 .txt{padding:14px 18px 20px;text-align:center;display:flex;flex-direction:column;gap:4px;flex:1;justify-content:center}
@@ -46,6 +46,7 @@ a.card:nth-child(2)::after{animation-delay:2s}
 .jogar{align-self:center;margin-top:8px;background:#fff;color:#13233f;font-weight:700;border-radius:999px;padding:8px 22px;font-size:19px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .c1{background:linear-gradient(170deg,#22b455,#0b6b2f)}.c1 .jogar{color:#0b6b2f}
 .c2{background:linear-gradient(170deg,#ffb347,#ff6a3d)}.c2 .jogar{color:#c2461f}
+.c3{background:linear-gradient(170deg,#1fb6c9,#0b6f8f)}.c3 .jogar{color:#0b6f8f}
 .soon{background:linear-gradient(170deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border-style:dashed;box-shadow:none;pointer-events:none;opacity:.8}
 .soon::after{display:none}
 .soon .arte{display:flex;align-items:center;justify-content:center;font-size:84px;filter:grayscale(.2)}
@@ -101,7 +102,22 @@ footer{margin-top:26px;font-size:15px;opacity:.6}
     </svg>
     <div class="txt"><b>Mapa do Mundo da Bola</b><span>Bandeiras, capitais e países do futebol</span><span class="jogar">▶ Jogar</span></div>
   </a>
-  <a class="card soon"><div class="arte">🧠</div><div class="txt"><b>Em breve</b><span>Mais jogos a caminho...</span></div></a>
+  <a class="card c3" href="https://ilha-do-saber-mu.vercel.app/">
+    <svg class="arte" viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="h3c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset=".55" stop-color="#7fd6e8"/></linearGradient>
+      <linearGradient id="h3m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22b8cf"/><stop offset="1" stop-color="#0b6f8f"/></linearGradient></defs>
+      <rect width="320" height="170" fill="url(#h3c)"/>
+      <circle cx="250" cy="44" r="22" fill="#fff3b0"/><circle cx="250" cy="44" r="32" fill="#fff3b0" opacity=".3"/>
+      <rect y="100" width="320" height="70" fill="url(#h3m)"/>
+      <g fill="none" stroke="#fff" stroke-width="2.5" opacity=".45" stroke-linecap="round"><path d="M20 128 q10 -6 20 0 t20 0"/><path d="M230 140 q10 -6 20 0 t20 0"/><path d="M250 116 q8 -5 16 0"/></g>
+      <ellipse cx="150" cy="112" rx="96" ry="20" fill="#f5d48a"/><ellipse cx="150" cy="106" rx="70" ry="13" fill="#7ccf5a"/>
+      <path d="M146 106 q-6 -40 6 -74" fill="none" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/>
+      <g fill="#2fa34a" stroke="#1f7a35" stroke-width="1.5"><path d="M152 32 q-30 -4 -44 18 q22 -10 44 -18Z"/><path d="M152 32 q30 -6 46 14 q-24 -8 -46 -14Z"/><path d="M152 32 q-16 -20 -38 -16 q22 4 38 16Z"/><path d="M152 32 q14 -22 38 -18 q-22 6 -38 18Z"/></g>
+      <g transform="translate(196,96)"><rect x="-14" y="-10" width="28" height="18" rx="2" fill="#a0632e" stroke="#6b3f1a" stroke-width="1.5"/><rect x="-14" y="-10" width="28" height="6" rx="2" fill="#c47a3a"/><circle cy="-2" r="3" fill="#ffd23f"/></g>
+      <g font-family="Fredoka,sans-serif" font-weight="700" font-size="20"><text x="56" y="62" fill="#c2461f">A</text><text x="84" y="44" fill="#1565c0">2+3</text><text x="214" y="86" fill="#0b6b2f">🌿</text></g>
+    </svg>
+    <div class="txt"><b>Ilha do Saber</b><span>Português, Matemática e Estudo do Meio do 4.º ano</span><span class="jogar">▶ Jogar</span></div>
+  </a>
 </div>
 <footer>Feito com ❤️ para o Simão</footer>
 </body>
