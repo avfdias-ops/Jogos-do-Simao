@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ilha do Saber">
+<meta name="theme-color" content="#36c5c9">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Ilha do Saber</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="fundo"><div class="onda o1"></div><div class="onda o2"></div></div>
+
+<!-- Escolher jogador -->
+<section class="ecra ativo" id="perfis">
+  <div class="topo-perfis">
+    <div class="titulo"><span class="ilha flutua">🏝️</span> Ilha do Saber</div>
+    <div class="sub">Quem vai jogar?</div>
+  </div>
+  <div class="cartoes" id="lista-perfis"></div>
+  <button class="pais" id="btn-pais" aria-label="Para os pais">⚙️ <span>Para os pais (mantém o dedo)</span></button>
+</section>
+
+<!-- Escolher disciplina -->
+<section class="ecra" id="disciplinas">
+  <div class="barra">
+    <button class="btn-redondo" id="voltar-perfis" aria-label="Voltar">⬅️</button>
+    <div class="quem" id="quem"></div>
+    <div class="estrelas" id="tot-estrelas">⭐ 0</div>
+  </div>
+  <div class="ola" id="ola"></div>
+  <div class="grelha-disc" id="lista-disc"></div>
+</section>
+
+<!-- Jogo -->
+<section class="ecra" id="jogo">
+  <div class="barra">
+    <button class="btn-redondo" id="sair-jogo" aria-label="Sair">🏠</button>
+    <div class="caminho" id="caminho"></div>
+    <button class="btn-redondo" id="ouvir" aria-label="Ouvir outra vez">🔊</button>
+  </div>
+  <div class="instr" id="instr"></div>
+  <div id="palco"></div>
+</section>
+
+<!-- Fim da ronda -->
+<section class="ecra" id="fim">
+  <div class="fim-caixa">
+    <div class="fim-titulo" id="fim-titulo">Muito bem!</div>
+    <div class="fim-estrelas" id="fim-estrelas"></div>
+    <div class="fim-texto" id="fim-texto"></div>
+    <div class="cromo-novo" id="cromo-novo"></div>
+    <div class="fim-botoes">
+      <button class="btn-grande" id="de-novo">▶ Mais uma</button>
+      <button class="btn-grande azul" id="outra-disc">📚 Outra disciplina</button>
+    </div>
+  </div>
+</section>
+
+<!-- Caderneta de cromos -->
+<section class="ecra" id="caderneta">
+  <div class="barra">
+    <button class="btn-redondo" id="voltar-cad" aria-label="Voltar">⬅️</button>
+    <div class="quem">🏆 A minha caderneta</div>
+    <div class="estrelas" id="cad-conta"></div>
+  </div>
+  <div class="cromos desliza" id="lista-cromos"></div>
+</section>
+
+<!-- Pais -->
+<section class="ecra" id="pais">
+  <div class="barra">
+    <button class="btn-redondo" id="voltar-pais" aria-label="Voltar">⬅️</button>
+    <div class="quem">⚙️ Para os pais</div>
+    <div style="width:64px"></div>
+  </div>
+  <div class="painel desliza" id="painel-pais"></div>
+</section>
+
+<script src="comum.js"></script>
+<script src="conteudos.js"></script>
+<script src="conteudos2.js"></script>
+<script src="conteudos3.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
