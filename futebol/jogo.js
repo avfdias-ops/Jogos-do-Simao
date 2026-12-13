@@ -470,7 +470,7 @@ function crest(t,size=54){return t.icon?`<div class="crest" style="width:${size}
 function miniCrest(t,size){return t.icon?`<span class="fl" style="font-size:${size*.9}px">${t.icon}</span>`:emblemSVG(t,size)}
 function stars(n){return'★'.repeat(n)+'☆'.repeat(5-n)}
 let pickStep=0;
-function openTeams(m,lg){if(lg){league=lg;TEAMS=lg==='clu'?CLUBS:NATIONS}mode=m;pickStep=0;myTeam=store('golaco_eq_'+league)??0;if(!(myTeam>=0&&myTeam<TEAMS.length))myTeam=0;oppTeam=(myTeam+1+Math.floor(Math.random()*(TEAMS.length-1)))%TEAMS.length;renderTeams();show('sTeams')}
+function openTeams(m,lg){if(lg){league=lg;TEAMS=lg==='clu'?CLUBS:NATIONS}mode=m;pickStep=0;myTeam=store('golaco_eq_'+league);if(myTeam==null)myTeam=0;if(!(myTeam>=0&&myTeam<TEAMS.length))myTeam=0;oppTeam=(myTeam+1+Math.floor(Math.random()*(TEAMS.length-1)))%TEAMS.length;renderTeams();show('sTeams')}
 function renderTeams(){
   $('tTitle').textContent=pickStep===0?(league==='clu'?'Escolhe o teu clube':'Escolhe a tua seleção'):'Escolhe o adversário';
   $('teamGrid').innerHTML=TEAMS.map((t,i)=>{const on=pickStep===0?i===myTeam:i===oppTeam;const off=pickStep===1&&i===myTeam;return`<button class="team ${on?'on':''} ${off?'off':''}" data-t="${i}">${crest(t)}<b>${t.name}</b><div class="stars">Velocidade ${stars(t.vel)}<br>Remate ${stars(t.rem)}</div></button>`}).join('');
