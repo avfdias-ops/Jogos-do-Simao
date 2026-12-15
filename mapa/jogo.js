@@ -148,7 +148,7 @@ function pergunta({passo,estrelas,texto,falar,opcoes,flags,certa}){
     $('#p-voz').onclick=()=>fala(falar||texto);
     opcoes.forEach(o=>{const b=document.createElement('button');b.className='op'+(flags?' flag':'');b.innerHTML=flags?imgFlag(o):o;b.onclick=async()=>{if(tk!==cancelar)return;box.classList.add('bloqueado');const ok=o===certa;
       if(ok){b.classList.add('ok');SOM.certo();const r=b.getBoundingClientRect();voa('+⭐',r.left+r.width/2-20,r.top);}else{b.classList.add('ko');SOM.errado();[...box.children].forEach((x,i)=>{if(opcoes[i]===certa)x.classList.add('ok');else if(x!==b)x.classList.add('fora');});
-        fala(flags?'Esta é a certa!':`A resposta certa é ${certa}`);}
+        fala(flags?'Boa tentativa! Esta é a certa. Errar também ajuda a aprender!':`Boa tentativa! A resposta certa é ${certa}. Agora já sabes!`);}
       await espera(ok?900:1900);if(tk!==cancelar)return;$('#painel').classList.remove('on');await espera(350);res(ok);};box.appendChild(b);});
     $('#painel').classList.add('on');fala(falar||texto);});}
 function opcoesPara(p,campo,n,mesmoCont){
@@ -212,9 +212,9 @@ async function visitaPais(c){if(ocupado)return;ocupado=true;const tk=cancelar;co
   }finally{ocupado=false;}
 }
 async function fimEtapa(){const tk=cancelar;const V=S.volta;const cont=ORDEM[V.etapa];S.tacas[cont]=(S.tacas[cont]||0)+1;guarda();
-  SOM.taca();confetes(220);fala(`Parabéns! Ganhaste a ${CONT[cont].taca}!`);
+  SOM.taca();confetes(220);fala(`Que viagem! Não desististe e ganhaste a ${CONT[cont].taca}!`);
   const ultima=V.etapa===ORDEM.length-1;
-  await modal(`<div class="grande">🏆</div><h3>${CONT[cont].taca}!</h3><p>Visitaste ${V.pins.length} países da ${CONT[cont].n}.</p>${ultima?'<p><b>Completaste a VOLTA AO MUNDO! 🌍🎉</b></p>':`<p>Próxima etapa: <b>${CONT[ORDEM[V.etapa+1]].n}</b></p>`}`,[[ultima?'Nova volta ➜':'Voar para lá ✈️']]);
+  await modal(`<div class="grande">🏆</div><h3>${CONT[cont].taca}!</h3><p>Visitaste ${V.pins.length} países da ${CONT[cont].n}. Foi o teu esforço, país a país! 💪</p>${ultima?'<p><b>Completaste a VOLTA AO MUNDO! 🌍🎉</b></p>':`<p>Próxima etapa: <b>${CONT[ORDEM[V.etapa+1]].n}</b></p>`}`,[[ultima?'Nova volta ➜':'Voar para lá ✈️']]);
   if(tk!==cancelar)return;
   const pos=V.pos;
   if(ultima){S.voltas++;S.volta=novaEtapa(0);}else S.volta=novaEtapa(V.etapa+1);
@@ -232,7 +232,7 @@ async function iniciaOnde(){vai('mapa');const tk=cancelar;$('#mapa-titulo').text
   $('#mapa-chip').textContent=`⭐ 0/10`;
   for(let i=0;i<rondas.length;i++){if(tk!==cancelar)return;const p=rondas[i];
     const ok=await rondaOnde(p,i,rondas.length);if(tk!==cancelar)return;if(ok)pontos++;$('#mapa-chip').textContent=`⭐ ${pontos}/10`;}
-  banner('');S.recOnde=Math.max(S.recOnde||0,pontos);guarda();await fimMini(pontos,10,'onde');
+  banner('');const ant=S.recOnde||0;S.recOnde=Math.max(ant,pontos);guarda();await fimMini(pontos,10,'onde',ant);
 }
 function rondaOnde(p,i,n){return new Promise(async res=>{const tk=cancelar;
   pintaColecao();$$('.etiqueta').forEach(e=>e.remove());
@@ -255,10 +255,10 @@ function rondaOnde(p,i,n){return new Promise(async res=>{const tk=cancelar;
     svg.removeEventListener('pointerdown',toque);
     const r=svg.getBoundingClientRect();
     pathEl[p.c].classList.remove('apagado','cand');pathEl[p.c].style.fill=`url(#pf-${p.c})`;pathEl[p.c].classList.add('certo','alvo');gPaises.appendChild(pathEl[p.c]);
-    if(ok){SOM.certo();voa('+⭐',ev.clientX-20,ev.clientY-30);banner(`✅ Boa! É ${comArt(p.nome)}!`,true);fala(`Boa! ${Cap(comArt(p.nome))}!`);}
+    if(ok){SOM.certo();voa('+⭐',ev.clientX-20,ev.clientY-30);banner(`✅ Boa procura! É ${comArt(p.nome)}!`,true);fala(`Boa procura! ${Cap(comArt(p.nome))}!`);}
     else{SOM.errado();if(tocado){pathEl[tocado].classList.add('errado');}
-      banner(tocado?`Isso é ${comArt(PC[tocado].nome)}. ${Cap(comArt(p.nome))} é aqui! 👉`:`${Cap(comArt(p.nome))} fica aqui! 👉`);
-      fala(`${Cap(comArt(p.nome))} fica aqui.`);await zoomPara(vbPais(p.c),700);}
+      banner(tocado?`Isso é ${comArt(PC[tocado].nome)}. ${Cap(comArt(p.nome))} é aqui! 👉`:`${Cap(comArt(p.nome))} fica aqui! Agora já sabes 👉`);
+      fala(`Boa tentativa! ${Cap(comArt(p.nome))} fica aqui. Da próxima vez já sabes.`);await zoomPara(vbPais(p.c),700);}
     const [x,y]=M.paises[p.c].c;const t=el('text',{x,y:y-6,'text-anchor':'middle',class:'etiqueta'},gPins);t.textContent=p.nome;escalaPins();
     await espera(ok?1300:2300);if(tk!==cancelar)return;pathEl[p.c].classList.remove('certo','alvo');res(ok);};
   svg.addEventListener('pointerdown',toque);
@@ -307,7 +307,7 @@ function perguntaPen(){const pl=pool();const p=rnd(pl.filter(q=>q.c!==(PEN.ult||
   return{p,txt:`${p.cap} é a capital de que país?`,ops:opcoesPara(p,'nome',n,true),certa:p.nome};}
 function iniciaPenaltis(){vai('penaltis');desenhaCena();PEN={i:0,golos:0,res:[],seq:0};marcador();setTimeout(()=>{SOM.apito();proximoPen();},400);}
 function marcador(){$('#pen-marc').innerHTML=Array.from({length:10},(_,i)=>`<i class="${PEN.res[i]===true?'g':PEN.res[i]===false?'f':''} ${i===PEN.i?'a':''}">${PEN.res[i]===true?'⚽':PEN.res[i]===false?'✋':i+1}</i>`).join('');$('#pen-chip').textContent=`⚽ ${PEN.golos} ${PEN.golos===1?'golo':'golos'}`;}
-function proximoPen(){const tk=cancelar;if(PEN.i>=10){S.recPen=Math.max(S.recPen||0,PEN.golos);guarda();fimMini(PEN.golos,10,'pen');return;}
+function proximoPen(){const tk=cancelar;if(PEN.i>=10){const ant=S.recPen||0;S.recPen=Math.max(ant,PEN.golos);guarda();fimMini(PEN.golos,10,'pen',ant);return;}
   marcador();const Q=perguntaPen();PEN.Q=Q;
   $('#pen-perg').textContent=Q.txt;const pv=$('#pen-vis');pv.innerHTML='';if(Q.vis instanceof Element)pv.appendChild(Q.vis);else pv.innerHTML=Q.vis||'';$('#pen-voz').onclick=()=>fala(Q.txt);fala(Q.txt);
   const est=$('#estadio');est.querySelectorAll('.zona').forEach(z=>z.remove());
@@ -333,16 +333,17 @@ async function remata(i,ok,ZS){const tk=cancelar;PEN.bloq=true;const Q=PEN.Q;con
   if(ok){zonas[i].classList.add('ok');PEN.golos++;PEN.seq++;PEN.res[PEN.i]=true;SOM.golo();const g=$('#golo-txt');g.textContent=PEN.seq>=3?`GOLO! 🔥x${PEN.seq}`:'GOLO!';g.classList.remove('on');void g.offsetWidth;g.classList.add('on');confetes(90);
     const rede=$('#baliza');rede.animate([{transform:'translate(0,0)'},{transform:'translate(0,-4px)'},{transform:'translate(0,3px)'},{transform:'translate(0,0)'}],{duration:500});fala('Golo!');}
   else{zonas[i].classList.add('ko');PEN.seq=0;PEN.res[PEN.i]=false;SOM.defesa();const g=$('#golo-txt');g.textContent='DEFESA! 🧤';g.classList.remove('on');void g.offsetWidth;g.classList.add('on');
-    fala(`Defendeu! A resposta certa era ${Q.flags?'esta bandeira':Q.certa}.`);}
+    fala(`Defendeu! A resposta certa era ${Q.flags?'esta bandeira':Q.certa}. Agora já sabes, para a próxima!`);}
   PEN.i++;marcador();await espera(ok?1800:2600);if(tk!==cancelar)return;proximoPen();}
 
 /* ---------- fim de mini-jogo (prémio: cromo) ---------- */
-async function fimMini(pts,tot,modo){const tk=cancelar;const nome=modo==='pen'?'Penáltis do Saber':'Onde Fica?';
-  const emo=pts>=9?'🏆':pts>=7?'🥇':pts>=5?'👏':'💪';const frase=pts>=9?'Fenomenal!':pts>=7?'Muito bem!':pts>=5?'Boa!':'Continua a treinar!';
+async function fimMini(pts,tot,modo,ant){const tk=cancelar;const nome=modo==='pen'?'Penáltis do Saber':'Onde Fica?';
+  const emo=pts>=9?'🏆':pts>=7?'🥇':pts>=5?'👏':'💪';const frase=pts>=9?'Que treino tão bom!':pts>=7?'O teu esforço está a dar frutos!':pts>=5?'Bom esforço!':'Continua a treinar!';
+  const subiu=ant!==undefined&&pts>ant&&ant>0;const cresce=subiu?`Bateste o teu recorde (${ant})! O treino está a resultar.`:pts>=7?'Pensaste bem em cada pergunta.':'Cada erro ensina-te uma coisa nova. O cérebro cresce quando treinamos!';
   if(pts>=7){SOM.taca();confetes(200);}else SOM.certo();
-  const rec=modo==='pen'?S.recPen:S.recOnde;fala(`${frase} Fizeste ${pts} em ${tot}.`);
+  const rec=modo==='pen'?S.recPen:S.recOnde;fala(`${frase} Fizeste ${pts} em ${tot}. ${cresce}`);
   const premio=pts>=7;
-  const r=await modal(`<div class="grande">${emo}</div><h3>${frase}</h3><p style="font-size:30px;font-weight:700">${pts} / ${tot} ${modo==='pen'?'golos':'certas'}</p><p>Recorde: ${rec}</p>${premio?'<p>🎁 Ganhaste um <b>cromo</b> para a caderneta!</p>':'<p>Faz 7 ou mais para ganhar um cromo! 🎁</p>'}`,premio?[['Abrir cromo 🎁','bt-pri','premio']]:[['Jogar outra vez','bt-pri','rep'],['Menu','bt-sec','menu']]);
+  const r=await modal(`<div class="grande">${emo}</div><h3>${frase}</h3><p style="font-size:30px;font-weight:700">${pts} / ${tot} ${modo==='pen'?'golos':'certas'}</p><p>Recorde: ${rec}</p><p>🧠 ${cresce}</p>${premio?'<p>🎁 Ganhaste um <b>cromo</b> para a caderneta!</p>':'<p>Com mais treino chegas aos 7 e ganhas um cromo! 🎁</p>'}`,premio?[['Abrir cromo 🎁','bt-pri','premio']]:[['Jogar outra vez','bt-pri','rep'],['Menu','bt-sec','menu']]);
   if(tk!==cancelar)return;
   if(r==='premio'){const falta=pool().filter(p=>!S.cromos[p.c]);const melh=pool().filter(p=>S.cromos[p.c]&&S.cromos[p.c]<3);const p=rnd(falta.length?falta:(melh.length?melh:pool()));
     const est=pts>=10?3:pts>=8?2:1;await mostraCromo(p,falta.length?est:Math.min(3,(S.cromos[p.c]||0)+1),'Cromo ganho:');if(tk!==cancelar)return;
