@@ -183,6 +183,15 @@ h2{font-family:"Russo One",system-ui,sans-serif;font-weight:400;letter-spacing:1
 #toast{background:linear-gradient(180deg,#1b2a5c,#0b1430);box-shadow:0 10px 26px rgba(0,0,0,.45)}
 #ui{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 60%,rgba(0,0,10,.34) 100%)}
 .pcard{box-shadow:0 0 0 3px rgba(255,226,122,.5),0 12px 28px rgba(0,0,0,.45)}
+/* v9 online: convite por link e QR */
+.onsteps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0 6px}.onsteps span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 11px;font-size:14px;font-weight:700}
+.oninv{text-align:center;font-size:clamp(22px,4.4vw,30px);font-weight:900;background:linear-gradient(135deg,rgba(255,210,63,.25),rgba(46,204,113,.22));border:2px solid rgba(255,210,63,.6);border-radius:20px;padding:12px 14px;margin:4px auto 8px;max-width:560px}
+.oninv small{display:block;font-size:16px;font-weight:600;opacity:.9;margin-top:4px}.oninv b{letter-spacing:4px;color:#ffd23f}
+.onhost{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0}
+.onqr{width:150px;height:150px;border-radius:14px;background:#fff;padding:6px;display:none;box-shadow:0 8px 20px rgba(0,0,0,.35)}.onqr.on{display:block}.onqr svg{width:100%;height:100%;display:block}
+.oncode{text-align:center}.oncode .code{margin:2px auto}
+.onhint{max-width:560px;margin:8px auto 4px;font-size:15px;line-height:1.35;opacity:.9}
+.onspin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:#ffd23f;margin:10px auto;animation:onspin 1s linear infinite}@keyframes onspin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -262,7 +271,7 @@ h2{font-family:"Russo One",system-ui,sans-serif;font-weight:400;letter-spacing:1
     <p>➜ <b>Passe:</b> o botão azul passa a bola ao colega para onde estás a apontar. <b>Segura</b> o botão azul para um passe em profundidade, para o colega correr para a baliza.</p>
     <p>✨ <b>Finta:</b> o botão roxo faz uma finta rápida e foge aos adversários. A defender, chama um colega para pressionar.</p>
     <p>🦶 <b>Roubar a bola:</b> quando o adversário tem a bola, os botões ficam laranja. Chega perto e carrega para fazer um carrinho!</p>
-    <p>🌐 <b>Jogar com um amigo:</b> um tablet carrega em “Criar sala” e aparece um código de 4 letras. O amigo carrega em “Entrar numa sala” e escreve esse código. Não há chat nem desconhecidos.</p>
+    <p>🌐 <b>Jogar com um amigo:</b> carrega em “Criar sala e convidar” e depois em “Enviar convite” para mandar o link (por exemplo, aos pais do teu amigo pelo WhatsApp). O amigo abre o link no tablet dele e carrega em “Entrar no jogo”. Também dá para escrever o código de 4 letras ou ler o código QR. Não há chat nem desconhecidos.</p>
     <p>⭐ O jogador com o <b>anel amarelo e a seta</b> é o teu. Depois de cada golo há repetição: toca no ecrã para saltar.</p>
   </div>
   <button class="big" data-go="menu" style="margin-top:16px">Percebi!</button>

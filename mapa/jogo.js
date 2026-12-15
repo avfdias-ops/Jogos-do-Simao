@@ -20,8 +20,8 @@ const imgFlag=c=>`<img src="${FLAG[c]}" alt="bandeira" draggable="false">`;
 // artigos para frases naturais
 const ART={'Portugal':'','Espanha':'a ','França':'a ','Alemanha':'a ','Itália':'a ','Inglaterra':'a ','Países Baixos':'os ','Bélgica':'a ','Croácia':'a ','Suíça':'a ','Dinamarca':'a ','Polónia':'a ','Suécia':'a ','Noruega':'a ','Áustria':'a ','Grécia':'a ','Turquia':'a ','Sérvia':'a ','Ucrânia':'a ','Irlanda':'a ','Chéquia':'a ','Brasil':'o ','Argentina':'a ','Uruguai':'o ','Colômbia':'a ','Chile':'o ','Peru':'o ','Equador':'o ','Paraguai':'o ','Estados Unidos':'os ','México':'o ','Canadá':'o ','Costa Rica':'a ','Jamaica':'a ','Panamá':'o ','Marrocos':'','Senegal':'o ','Egito':'o ','Nigéria':'a ','Gana':'o ','Camarões':'os ','Costa do Marfim':'a ','Argélia':'a ','Tunísia':'a ','África do Sul':'a ','Angola':'','Moçambique':'','Cabo Verde':'','Japão':'o ','Coreia do Sul':'a ','Arábia Saudita':'a ','Irão':'o ','Catar':'o ','China':'a ','Índia':'a ','Austrália':'a ','Nova Zelândia':'a '};
 const DE={'':'de ','a ':'da ','o ':'do ','os ':'dos ','as ':'das '};
-const de=n=>DE[ART[n]??'']+n;      // "de Portugal", "do Brasil"
-const comArt=n=>(ART[n]??'')+n;  // "o Brasil"
+const de=n=>DE[ART[n]!=null?ART[n]:'']+n;      // "de Portugal", "do Brasil"
+const comArt=n=>(ART[n]!=null?ART[n]:'')+n;  // "o Brasil"
 const Cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 /* ---------- estado guardado ---------- */
