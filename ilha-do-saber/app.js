@@ -65,7 +65,7 @@
   /* ---------- Ronda ---------- */
   var ronda = null;
   function comecarRonda(disc) {
-    ronda = { disc: disc, i: 0, estrelas: 0, certasAPrimeira: 0, porDisc: {}, ultimos: [] };
+    ronda = { disc: disc, i: 0, estrelas: 0, certasAPrimeira: 0, porDisc: {}, ultimos: [], insistiu: 0, ditados: [] };
     E.ecra('jogo'); desenharCaminho(); proximaTarefa();
   }
   function desenharCaminho() {
@@ -88,7 +88,7 @@
     $('instr').textContent = t.instr;
     var palco = $('palco'); palco.innerHTML = ''; palco.setAttribute('data-i', ronda.i);
     RENDER[t.tipo](t, palco);
-    if (anoInfo().ler || perfil.lerSempre) setTimeout(ouvir, 350);
+    if (anoInfo().ler || perfil.lerSempre || t.tipo === 'ditado') setTimeout(ouvir, 350);
   }
   function textoParaOuvir() {
     var t = ronda.atual.t, s = t.instr;
@@ -97,7 +97,7 @@
     if (t.frase) s += ' ' + t.frase.replace('___', '…');
     return s;
   }
-  function ouvir() { if (ronda && ronda.atual) E.falar(textoParaOuvir()); }
+  function ouvir() { if (ronda && ronda.atual) E.falar(textoParaOuvir(), null, ronda.atual.t.tipo === 'ditado' ? .72 : null); }
   $('ouvir').addEventListener('click', function () { var v = E.vozLigada; E.vozLigada = true; ouvir(); E.vozLigada = v; });
 
   function errou() {
@@ -106,11 +106,11 @@
   }
   function acertou(textoFalar) {
     var a = ronda.atual, est = a.erros === 0 ? 3 : a.erros === 1 ? 2 : 1;
-    if (a.erros === 0) ronda.certasAPrimeira++;
+    if (a.erros === 0) ronda.certasAPrimeira++; else ronda.insistiu++;
     var pd = ronda.porDisc[a.disc] || (ronda.porDisc[a.disc] = { ok: 0, tot: 0 });
     pd.tot++; if (a.erros === 0) pd.ok++;
     ronda.estrelas += est; ronda.i++;
-    var seguir = function () { E.elogiar(function () { proximaTarefa(); }, !textoFalar); };
+    var seguir = function () { E.elogiar(function () { proximaTarefa(); }, !textoFalar, a.erros); };
     if (textoFalar) { E.falar(textoFalar); setTimeout(seguir, 900); } else setTimeout(seguir, 250);
   }
   function fimRonda() {
@@ -124,19 +124,30 @@
       if (pd.tot >= 3 && taxa >= .8 && atual < 3) { perfil.niveis[k] = atual + 1; mudou = 'Subiste de nível! 🚀'; }
       else if (pd.tot >= 3 && taxa < .4 && atual > 1) { perfil.niveis[k] = atual - 1; }
     });
-    // cromo novo em cada ronda com 2 ou 3 estrelas
+    // cromo novo em cada ronda terminada: o prémio é por chegar ao fim, não pelo resultado
     var cromo = null;
-    if (n >= 2) {
-      var faltam = CROMOS.filter(function (c) { return perfil.cromos.indexOf(c) < 0; });
-      if (faltam.length) { cromo = E.escolher(faltam); perfil.cromos.push(cromo); }
-    }
+    var faltam = CROMOS.filter(function (c) { return perfil.cromos.indexOf(c) < 0; });
+    if (faltam.length) { cromo = E.escolher(faltam); perfil.cromos.push(cromo); }
     guardarPerfis();
-    $('fim-titulo').textContent = n === 3 ? 'Fantástico!' : n === 2 ? 'Muito bem!' : 'Boa tentativa!';
-    $('fim-estrelas').textContent = '⭐'.repeat(n) + '☆'.repeat(3 - n);
-    $('fim-texto').textContent = 'Ganhaste ' + ronda.estrelas + ' estrelas. ' + mudou;
-    $('cromo-novo').innerHTML = cromo ? 'Cromo novo para a caderneta!<span class="grande flutua">' + cromo + '</span>' : (n < 2 ? 'Joga outra vez para ganhar um cromo!' : '');
+    // feedback segundo a mentalidade de crescimento (Carol Dweck): esforço, estratégia e persistência
+    var titulo, texto;
+    if (ronda.insistiu >= 3) { titulo = 'Que persistência! 💪'; texto = 'Em ' + ronda.insistiu + ' desafios tentaste outra vez até conseguir. É assim que o cérebro cresce!'; }
+    else if (ronda.insistiu > 0) { titulo = 'Não desististe! 💪'; texto = (ronda.insistiu === 1 ? 'Houve um desafio difícil e tu continuaste a tentar.' : 'Houve ' + ronda.insistiu + ' desafios difíceis e tu continuaste a tentar.') + ' Os erros ajudam a aprender.'; }
+    else { titulo = 'Trabalhaste com atenção! 🌱'; texto = 'Pensaste com calma em cada desafio.'; }
+    if (mudou) texto += ' Como treinaste muito, os próximos desafios vão ser um bocadinho mais difíceis. 🚀';
+    else if (n === 3) texto += ' Queres experimentar um desafio maior? Continua a treinar!';
+    $('fim-titulo').textContent = titulo;
+    $('fim-estrelas').textContent = '⭐ ' + ronda.estrelas;
+    $('fim-texto').textContent = texto;
+    $('fim-ditado').innerHTML = ronda.ditados.length ? '<div style="width:100%;text-align:center;font-weight:800;color:#13506a">O teu ditado:</div>' + ronda.ditados.map(function (d) {
+      return d.tentativas[0] === d.texto || (d.tentativas.length === 1 && d.ok) ? '<span>✅ <b>' + esc(d.texto) + '</b></span>'
+        : '<span class="trein">✏️ <b>' + esc(d.texto) + '</b> (escreveste <s>' + esc(d.tentativas[0] || '…') + '</s>)</span>';
+    }).join('') : '';
+    document.querySelector('#fim .fim-caixa').classList.toggle('tem-ditado', ronda.ditados.length > 0);
+    $('fim').classList.add('desliza'); // pode ser preciso deslizar se a lista for grande
+    $('cromo-novo').innerHTML = cromo ? 'Cromo novo para a caderneta!<span class="grande flutua">' + cromo + '</span>' : '';
     E.ecra('fim'); E.som.fanfarra(); E.confetis(160);
-    E.falar($('fim-titulo').textContent + ' ' + $('fim-texto').textContent.replace('🚀', '') + (cromo ? ' Ganhaste um cromo novo!' : ''));
+    E.falar(titulo.replace(/[^A-Za-zÀ-ÿ!,. ]/g, '') + ' ' + texto.replace(/[^A-Za-zÀ-ÿ0-9!,. ]/g, '') + (cromo ? ' Ganhaste um cromo novo!' : ''));
   }
   $('de-novo').addEventListener('click', function () { comecarRonda(ronda.disc); });
   $('outra-disc').addEventListener('click', mostrarDisciplinas);
@@ -388,6 +399,85 @@
     atualizar();
   };
 
+  /* 7. Ditado: ouvir e escrever sem ajuda (teclado próprio: sem correção nem sugestões do iPad) */
+  function normalizar(s) { return String(s).toLowerCase().replace(/[.,!?;:«»"]/g, '').replace(/\s+/g, ' ').trim(); }
+  function compararLetras(escrito, certo) {
+    // maior subsequência comum: marca as letras certas e as que estão a mais ou em falta
+    var a = escrito.split(''), b = certo.split(''), i, j, T = [];
+    for (i = 0; i <= a.length; i++) { T.push([]); for (j = 0; j <= b.length; j++) T[i].push(0); }
+    for (i = a.length - 1; i >= 0; i--) for (j = b.length - 1; j >= 0; j--)
+      T[i][j] = a[i].toLowerCase() === b[j].toLowerCase() ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+    var ops = []; i = 0; j = 0;
+    while (i < a.length || j < b.length) {
+      if (i < a.length && j < b.length && a[i].toLowerCase() === b[j].toLowerCase()) { ops.push(['ok', a[i]]); i++; j++; }
+      else if (j < b.length && (i >= a.length || T[i][j + 1] >= T[i + 1][j])) { ops.push(['falta', '']); j++; }
+      else { ops.push(['mal', a[i]]); i++; }
+    }
+    // uma letra em falta ao lado de uma a mais é uma letra trocada: mostra só a letra errada
+    for (i = 0; i + 1 < ops.length; i++) {
+      var x = ops[i][0], y = ops[i + 1][0];
+      if ((x === 'falta' && y === 'mal') || (x === 'mal' && y === 'falta')) { ops.splice(i, 2, ['mal', x === 'mal' ? ops[i][1] : ops[i + 1][1]]); }
+    }
+    var out = ops.map(function (o) {
+      if (o[0] === 'ok') return '<span class="l ok">' + esc(o[1]) + '</span>';
+      if (o[0] === 'falta') return '<span class="l falta">&nbsp;</span>';
+      return '<span class="l mal">' + (o[1] === ' ' ? '&nbsp;' : esc(o[1])) + '</span>';
+    }).join('');
+    return out;
+  }
+  RENDER.ditado = function (t, palco) {
+    var frase = t.texto.indexOf(' ') > 0, alvo = t.texto.replace(/[.!?]$/, '');
+    var reg = { texto: alvo, tentativas: [], ok: false }; ronda.ditados.push(reg);
+    var bo = el('div', 'dit-ouvir'), b1 = el('button', 'grande', '🔊 Ouvir'), b2 = el('button', '', '🐢 Mais devagar');
+    b1.addEventListener('click', function () { E.falar(t.texto, null, .72); });
+    b2.addEventListener('click', function () { E.falar(frase ? t.texto.replace(/ /g, '… ') : t.texto, null, .45); });
+    bo.appendChild(b1); bo.appendChild(b2); palco.appendChild(bo);
+    var cad = el('div', 'caderno'), corr = el('div', 'dit-corr', ''), valor = '', mai = false, feito = false;
+    palco.appendChild(cad); palco.appendChild(corr);
+    function mostrar() { cad.innerHTML = esc(valor).replace(/ /g, '&nbsp;') + '<span class="cursor"></span>'; }
+    var filas = [['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'], ['l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u'], ['v', 'x', 'z', 'ç', 'k', 'w', 'y', '.', '-'],
+      ['á', 'à', 'â', 'ã', 'é', 'ê', 'í', 'ó', 'ô', 'õ', 'ú'], ['⇧', 'espaço', '⌫', '✓']];
+    var tec = el('div', 'letras'), botMai = null, letrasEls = [];
+    filas.forEach(function (fila, fi) {
+      var f = el('div', 'fila');
+      fila.forEach(function (k) {
+        var cls = 'letra' + (fi === 3 ? ' acento' : '') + (k === 'espaço' ? ' larga' : k === '✓' ? ' ok' : k === '⌫' ? ' apaga' : k === '⇧' ? ' mai' : '');
+        var b = el('button', cls, k === '⇧' ? '⇧ A' : k === 'espaço' ? '␣' : k);
+        if (k === '⇧') botMai = b; else if (k.length === 1 && k !== '⌫' && k !== '✓') letrasEls.push(b);
+        b.addEventListener('click', function () {
+          if (feito) return; E.som.toque();
+          if (k === '✓') return verificar();
+          if (k === '⌫') valor = valor.slice(0, -1);
+          else if (k === '⇧') { mai = !mai; atualizarMai(); return; }
+          else if (k === 'espaço') { if (valor && valor.slice(-1) !== ' ') valor += ' '; }
+          else if (valor.length < 60) { valor += mai ? k.toUpperCase() : k; if (mai) { mai = false; atualizarMai(); } }
+          corr.innerHTML = ''; mostrar();
+        });
+        f.appendChild(b);
+      });
+      tec.appendChild(f);
+    });
+    function atualizarMai() { botMai.classList.toggle('on', mai); letrasEls.forEach(function (b) { b.textContent = mai ? b.textContent.toUpperCase() : b.textContent.toLowerCase(); }); }
+    palco.appendChild(tec); mostrar();
+    function verificar() {
+      if (!valor.trim()) { E.falar(t.texto, null, .72); return; }
+      var escrito = valor.trim(); reg.tentativas.push(escrito);
+      if (normalizar(escrito) === normalizar(alvo)) {
+        feito = true; reg.ok = true; cad.classList.add('certo'); E.animarEl(cad, 'pop');
+        corr.innerHTML = '<span class="certa">' + esc(t.texto) + '</span>';
+        acertou();
+        return;
+      }
+      var n = errou(); E.animarEl(cad, 'abana');
+      // mostra o que acertou (verde) e o que falta ou está a mais (vermelho), e a forma certa
+      corr.innerHTML = 'Escreveste: ' + compararLetras(escrito, alvo) + '<br>Escreve-se: <span class="certa">' + esc(alvo) + '</span>';
+      if (n >= 3) { feito = true; setTimeout(function () { ronda.atual.erros = 3; acertou(); }, 3200); return; }
+      // depois de ver a forma certa, esconde-a e deixa tentar outra vez de memória
+      feito = true;
+      setTimeout(function () { feito = false; valor = ''; mostrar(); corr.innerHTML = 'Agora tenta outra vez, de memória! 💪'; E.falar('Agora tenta outra vez.'); }, 3600);
+    }
+  };
+
   /* =====================================================================
      PAIS: perfis, idade/ano, voz
      ===================================================================== */
@@ -432,7 +522,8 @@
     pn.appendChild(novo);
     var vz = el('div', 'ficha-perfil', '<div class="linha"><button class="mini' + (E.vozLigada ? ' on' : '') + '" id="t-voz">🗣️ Voz</button><button class="mini' + (E.somLigado ? ' on' : '') + '" id="t-som">🔔 Sons</button></div>' +
       '<div class="nota">Cada jogador tem os seus níveis (★☆☆) por ano e disciplina: sobem sozinhos quando acerta quase tudo à primeira e descem se estiver difícil. ' +
-      'No próximo ano basta carregar em + na idade: o ano escolar sobe também. Conteúdos do 1.º ao 6.º ano, inspirados nas Aprendizagens Essenciais.</div>');
+      'No próximo ano basta carregar em + na idade: o ano escolar sobe também. Conteúdos do 1.º ao 6.º ano, inspirados nas Aprendizagens Essenciais. ' +
+      'Os elogios valorizam o esforço, a estratégia e a persistência, nunca o talento (mentalidade de crescimento, de Carol Dweck).</div>');
     pn.appendChild(vz);
     $('t-voz').addEventListener('click', function () { E.vozLigada = !E.vozLigada; localStorage.setItem('ilha_voz', E.vozLigada ? '1' : '0'); mostrarPais(); });
     $('t-som').addEventListener('click', function () { E.somLigado = !E.somLigado; localStorage.setItem('ilha_som', E.somLigado ? '1' : '0'); mostrarPais(); });

@@ -17,7 +17,7 @@
     speechSynthesis.onvoiceschanged = escolherVoz;
   }
   L.vozLigada = localStorage.getItem('ilha_voz') !== '0';
-  L.falar = function (texto, depois) {
+  L.falar = function (texto, depois, ritmo) {
     if (!L.vozLigada || !('speechSynthesis' in window)) { if (depois) setTimeout(depois, 300); return; }
     try {
       if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
@@ -25,8 +25,8 @@
       const u = new SpeechSynthesisUtterance(texto);
       u.lang = 'pt-PT';
       if (voz) u.voice = voz;
-      u.rate = 0.88; u.pitch = 1.15;
-      if (depois) { let f = false; const fim = () => { if (!f) { f = true; depois(); } }; u.onend = fim; setTimeout(fim, 600 + texto.length * 110); }
+      u.rate = ritmo || 0.88; u.pitch = 1.15;
+      if (depois) { let f = false; const fim = () => { if (!f) { f = true; depois(); } }; u.onend = fim; setTimeout(fim, 600 + texto.length * 110 / ((ritmo || .88) / .88)); }
       speechSynthesis.speak(u);
     } catch (e) { if (depois) depois(); }
   };
@@ -103,18 +103,22 @@
   }
 
   /* ---------- Elogios ---------- */
-  const ELOGIOS = ['Muito bem!', 'Boa!', 'Fantástico!', 'Espetacular!', 'Isso mesmo!', 'Que bom!', 'Brilhante!', 'Uau!', 'Excelente!', 'És um génio!'];
-  const EMO = ['🌟', '🎉', '💖', '🦄', '🌈', '✨', '🏆', '🥳'];
+  /* Mentalidade de crescimento (Carol Dweck): elogiar o esforço, a estratégia e a persistência,
+     nunca o resultado, o talento ou a inteligência. Errar faz parte de aprender ("ainda não"). */
+  const ELOGIOS_ESFORCO = ['Pensaste com atenção!', 'Foste com calma e cuidado!', 'Estás a treinar bem!', 'Concentraste-te muito!', 'Leste com atenção!', 'Esse esforço está a dar frutos!'];
+  const ELOGIOS_PERSIST = ['Tentaste outra vez e conseguiste!', 'Não desististe, isso é que é!', 'Aprendeste com o erro!', 'Continuaste a tentar, boa!', 'Insististe e conseguiste!', 'Os erros ajudaram-te a aprender!'];
+  const EMO = ['🌟', '🎉', '💪', '🌱', '🌈', '✨', '🧠', '🥳'];
   let el;
-  L.elogiar = function (depois, falar = true) {
+  L.elogiar = function (depois, falar = true, erros = 0) {
     if (!el) { el = document.createElement('div'); el.className = 'elogio'; document.body.appendChild(el); }
-    const t = ELOGIOS[Math.floor(Math.random() * ELOGIOS.length)];
+    const lista = erros > 0 ? ELOGIOS_PERSIST : ELOGIOS_ESFORCO;
+    const t = lista[Math.floor(Math.random() * lista.length)];
     el.textContent = t + ' ' + EMO[Math.floor(Math.random() * EMO.length)];
     el.classList.add('ver'); L.som.certo(); L.confetis(70);
     if (falar) L.falar(t);
-    setTimeout(() => { el.classList.remove('ver'); if (depois) depois(); }, 1300);
+    setTimeout(() => { el.classList.remove('ver'); if (depois) depois(); }, 1500);
   };
-  const ANIMO = ['Quase! Tenta outra vez.', 'Ups! Tenta de novo.', 'Não faz mal, experimenta outra.'];
+  const ANIMO = ['Ainda não. Tenta outra vez!', 'Os erros ajudam a aprender. Experimenta de novo!', 'Pensa com calma e tenta outra vez.', 'Ainda não está, mas estás a aprender. Continua!'];
   L.animar = () => { L.som.errado(); L.falar(ANIMO[Math.floor(Math.random() * ANIMO.length)]); };
 
   /* ---------- Memória ---------- */
