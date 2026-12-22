@@ -14,3 +14,5 @@ if(row&&row.parentNode){b=document.createElement('button');b.className='chip';b.
 apply()})();
 // gráficos v11 (sombras dos holofotes, feixes de luz, equipamentos, relva a saltar)
 (function(){var s=document.createElement('script');s.src='visual11.js?v=12';document.head.appendChild(s)})();
+// festejos de golo v13
+(function(){var s=document.createElement('script');s.src='festejo.js?v=13';document.head.appendChild(s)})();
