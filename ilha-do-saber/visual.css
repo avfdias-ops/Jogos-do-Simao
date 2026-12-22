@@ -1,0 +1,48 @@
+/* ---------- Ilha do Saber: visual 2.0 (dez. 2026) ---------- */
+body{background:#aeeaff}
+#fundo.cena{position:fixed;top:0;left:0;right:0;bottom:0;height:auto;z-index:0;pointer-events:none;overflow:hidden}
+.cena-svg{position:absolute;left:0;top:0;width:100%;height:100%}
+
+/* Título arco-íris com letras que saltam */
+.titulo.arco{color:#fff;text-shadow:none;letter-spacing:1px}
+.letra-tit{display:inline-block;-webkit-text-stroke:3px #fff;text-shadow:0 6px 0 rgba(19,80,106,.35),0 10px 20px rgba(0,0,0,.12);animation:salta-letra 2.8s ease-in-out infinite}
+@keyframes salta-letra{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-14px) rotate(-4deg)}90%{transform:translateY(0) rotate(2deg)}}
+.sub{color:#0b5f78;background:rgba(255,255,255,.75);border-radius:30px;padding:2px 22px;display:inline-block;box-shadow:0 4px 0 rgba(19,80,106,.15)}
+
+/* Cartões com brilho e relevo */
+.cartao,.disc{overflow:hidden;border:4px solid rgba(255,255,255,.55)}
+.cartao:before,.disc:before{content:"";position:absolute;left:-10%;right:-10%;top:-40%;height:70%;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0));border-radius:50%;pointer-events:none}
+.cartao{position:relative}
+.cartao .av,.disc .ic{position:relative;filter:drop-shadow(0 6px 4px rgba(0,0,0,.2))}
+.disc .ic{animation:respira 3.6s ease-in-out infinite}
+.disc:nth-child(2n) .ic{animation-delay:-1.2s}.disc:nth-child(3n) .ic{animation-delay:-2.4s}
+@keyframes respira{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.08) rotate(-4deg)}}
+.evo-mini{margin-top:6px;font-size:18px;font-weight:800;background:rgba(255,255,255,.3);border-radius:20px;padding:2px 12px;text-shadow:none}
+
+/* Barra de evolução */
+.evo{display:flex;align-items:center;width:100%;max-width:820px;background:linear-gradient(135deg,#fff7d6,#ffffff);border-radius:24px;padding:8px 16px;margin:0 0 6px;box-shadow:0 5px 0 #f0c64a;flex:none}
+.evo-ic{font-size:44px;line-height:1;margin-right:12px;animation:respira 3s ease-in-out infinite}
+.evo-meio{flex:1}
+.evo-tit{font-size:21px;font-weight:900;color:#7a4b00}
+.evo-barra{height:16px;border-radius:10px;background:#ffe9a8;overflow:hidden;margin:3px 0;box-shadow:inset 0 2px 3px rgba(0,0,0,.12)}
+.evo-enche{height:100%;border-radius:10px;background:linear-gradient(90deg,#ffb703,#ff5fa2,#9b5de5);background-size:200% 100%;animation:corre-cor 3s linear infinite}
+@keyframes corre-cor{0%{background-position:0 0}100%{background-position:-200% 0}}
+.evo-falta{font-size:15px;font-weight:700;color:#8a6d2a}
+.fim-mundo .evo{margin:8px auto 0;text-align:left}
+.evo-sobe{font-size:22px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff5fa2,#9b5de5);border-radius:18px;padding:6px 14px;margin:4px 0;animation:pop .6s ease}
+
+/* Jogo: a tarefa fica numa "folha" clara por cima do mar */
+#palco{background:rgba(255,255,255,.55);border-radius:34px;margin:4px 0 10px;padding:8px;box-shadow:0 8px 0 rgba(19,80,106,.12);flex:1}
+.instr{background:rgba(255,255,255,.8);border-radius:22px;padding:4px 18px;box-shadow:0 4px 0 rgba(19,80,106,.12)}
+.passo{background:rgba(255,255,255,.9);border:3px solid #fff}
+.passo.feito{background:radial-gradient(circle at 35% 30%,#fff6b0,#ffc300);border-color:#ffe066}
+.opcao,.peca,.ficha,.tecla,.letra,.casa,.frase,.pergunta,.visor{border:3px solid rgba(255,255,255,.9)}
+.opcao{background:linear-gradient(180deg,#ffffff,#f2fbff)}
+.ficha{background:linear-gradient(180deg,#ffe066,#ffc300)}
+
+/* Fim e caixas */
+.fim-caixa{background:linear-gradient(180deg,#ffffff 0%,#fff8e6 100%);border:5px solid #fff}
+.fim-titulo{text-shadow:0 4px 0 #ffd6e8}
+.missao{background:linear-gradient(135deg,#ffffff,#e9fbff);box-shadow:0 5px 0 #8fd8ea}
+.btn-redondo{border:3px solid #e8f8fb}
+.estrelas{border:3px solid #fff4cf}
