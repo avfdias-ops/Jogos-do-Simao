@@ -12,3 +12,5 @@ var row=document.getElementById('soundBtn'),b=null;
 if(row&&row.parentNode){b=document.createElement('button');b.className='chip';b.id='camBtn';row.parentNode.insertBefore(b,row.nextSibling);
   b.addEventListener('click',function(){k=(k+1)%3;try{localStorage.setItem('golaco_cam',JSON.stringify(k))}catch(e){}apply()})}
 apply()})();
+// gráficos v11 (sombras dos holofotes, feixes de luz, equipamentos, relva a saltar)
+(function(){var s=document.createElement('script');s.src='visual11.js?v=11';document.head.appendChild(s)})();
