@@ -91,3 +91,6 @@ if(cena){
   new MutationObserver(ms=>{for(const m of ms){if(m.target.id==='bola'){const s=$('#bolaSombra');if(s){const parada=m.target.getAttribute('transform')==='translate(300,345)';s.style.transition=parada?'none':'opacity .25s';s.style.opacity=parada?1:0;}}}}).observe(cena,{subtree:true,attributes:true,attributeFilter:['transform']});
 }
 })();
+
+/* v3: camada visual nova */
+(function(){var s=document.createElement("script");s.src="visual3.js?v=13";document.body.appendChild(s)})();

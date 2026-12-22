@@ -51,10 +51,18 @@ a.card:nth-child(2)::after{animation-delay:2s}a.card:nth-child(3)::after{animati
 .soon::after{display:none}
 .soon .arte{display:flex;align-items:center;justify-content:center;font-size:84px;filter:grayscale(.2)}
 footer{margin-top:26px;font-size:15px;opacity:.6}
+/* v13: feixes de luz, confetes a cair, cartões a flutuar */
+.feixe{position:fixed;top:-60px;width:180px;height:140vh;background:linear-gradient(180deg,rgba(255,250,220,.22),rgba(255,250,220,0) 80%);pointer-events:none;z-index:0;transform-origin:top center;filter:blur(6px);animation:varre 9s ease-in-out infinite alternate}
+.feixe.e{left:2%;transform:rotate(-24deg)}.feixe.d{right:2%;transform:rotate(24deg);animation-delay:-4.5s}
+@keyframes varre{from{opacity:.35;margin-top:0}to{opacity:.9;margin-top:-20px}}
+.chuva{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.chuva i{position:absolute;top:-30px;width:9px;height:15px;border-radius:2px;opacity:.75;animation:cai linear infinite}
+@keyframes cai{from{transform:translateY(0) rotate(0)}to{transform:translateY(115vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.feixe,.chuva i{animation:none!important}}
 </style>
 </head>
 <body>
-<div class="estrelas"></div><div class="luz e"></div><div class="luz d"></div><div class="relva"></div>
+<div class="estrelas"></div><div class="feixe e"></div><div class="feixe d"></div><div class="chuva"><i style="left:0%;background:#ffd23f;animation-duration:9s;animation-delay:-0s"></i><i style="left:13%;background:#ff4d6d;animation-duration:14s;animation-delay:-3s"></i><i style="left:26%;background:#3aa0ff;animation-duration:10s;animation-delay:-6s"></i><i style="left:39%;background:#7CFC00;animation-duration:15s;animation-delay:-9s"></i><i style="left:52%;background:#ffffff;animation-duration:11s;animation-delay:-12s"></i><i style="left:65%;background:#ff8a00;animation-duration:16s;animation-delay:-1s"></i><i style="left:78%;background:#b06bff;animation-duration:12s;animation-delay:-4s"></i><i style="left:91%;background:#ffd23f;animation-duration:17s;animation-delay:-7s"></i><i style="left:7%;background:#ff4d6d;animation-duration:13s;animation-delay:-10s"></i><i style="left:20%;background:#3aa0ff;animation-duration:9s;animation-delay:-13s"></i><i style="left:33%;background:#7CFC00;animation-duration:14s;animation-delay:-2s"></i><i style="left:46%;background:#ffffff;animation-duration:10s;animation-delay:-5s"></i><i style="left:59%;background:#ff8a00;animation-duration:15s;animation-delay:-8s"></i><i style="left:72%;background:#b06bff;animation-duration:11s;animation-delay:-11s"></i><i style="left:85%;background:#ffd23f;animation-duration:16s;animation-delay:-0s"></i><i style="left:1%;background:#ff4d6d;animation-duration:12s;animation-delay:-3s"></i><i style="left:14%;background:#3aa0ff;animation-duration:17s;animation-delay:-6s"></i><i style="left:27%;background:#7CFC00;animation-duration:13s;animation-delay:-9s"></i></div><div class="luz e"></div><div class="luz d"></div><div class="relva"></div>
 <header>
   <div class="bolas"><span>⚽</span><span>🏆</span><span>🌍</span></div>
   <h1>Jogos do Simão</h1>
