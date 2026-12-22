@@ -19,6 +19,8 @@
   }
   perfis.forEach(function (p) { if (!p.niveis) p.niveis = {}; if (!p.estrelas) p.estrelas = 0; if (!p.cromos) p.cromos = []; });
   function guardarPerfis() { E.guardar('perfis', perfis); }
+  window.ILHA = { guardar: guardarPerfis };
+  perfis.forEach(function (p) { window.MUNDO.preparar(p); });
   guardarPerfis();
   var perfil = null;
   var anoInfo = function () { return window.ANOS[perfil.ano]; };
@@ -51,7 +53,13 @@
       l.appendChild(cartaoDisc(D.ic, D.nome, D.cor, '★'.repeat(n) + '☆'.repeat(3 - n), function () { comecarRonda(d); }));
     });
     l.appendChild(cartaoDisc('🎲', 'Um pouco de tudo', '#9b5de5', '', function () { comecarRonda('mistura'); }));
+    l.appendChild(cartaoDisc('⚽', 'Penáltis do Saber', '#2b9348', 'Responde e remata!', function () { comecarRonda('penaltis'); }));
+    var nRev = window.MUNDO.quantosRever(perfil);
+    if (nRev) l.appendChild(cartaoDisc('🔁', 'Treinar o que custa', '#e76f51', nRev + (nRev === 1 ? ' desafio' : ' desafios'), function () { comecarRonda('rever'); }));
+    l.appendChild(cartaoDisc('🏝️', 'A minha ilha', '#0096c7', '🐚 ' + perfil.conchas, function () { window.MUNDO.mostrarIlha(perfil, mostrarDisciplinas); }));
     l.appendChild(cartaoDisc('🏆', 'Caderneta', '#ffb703', perfil.cromos.length + '/' + CROMOS.length, mostrarCaderneta));
+    $('missao').innerHTML = window.MUNDO.painelMissao(perfil, perfil.ano);
+    guardarPerfis();
     E.ecra('disciplinas');
     if (anoInfo().ler) E.falar('Olá, ' + perfil.nome + '! O que vamos aprender?');
   }
@@ -65,24 +73,34 @@
   /* ---------- Ronda ---------- */
   var ronda = null;
   function comecarRonda(disc) {
-    ronda = { disc: disc, i: 0, estrelas: 0, certasAPrimeira: 0, porDisc: {}, ultimos: [], insistiu: 0, ditados: [] };
+    ronda = { disc: disc, i: 0, estrelas: 0, certasAPrimeira: 0, porDisc: {}, ultimos: [], insistiu: 0, ditados: [], total: TAREFAS_POR_RONDA, golos: 0, remates: 0 };
+    if (disc === 'rever') {
+      ronda.lista = perfil.rever.slice(-TAREFAS_POR_RONDA).reverse();
+      ronda.total = ronda.lista.length;
+      if (!ronda.total) return mostrarDisciplinas();
+    }
     E.ecra('jogo'); desenharCaminho(); proximaTarefa();
   }
   function desenharCaminho() {
     var c = $('caminho'); c.innerHTML = '';
-    for (var i = 0; i < TAREFAS_POR_RONDA; i++) {
+    for (var i = 0; i < ronda.total; i++) {
       var p = document.createElement('div'); p.className = 'passo' + (i < ronda.i ? ' feito' : i === ronda.i ? ' agora' : '');
       if (i === ronda.i) p.textContent = perfil.av;
       c.appendChild(p);
     }
   }
   function proximaTarefa() {
-    if (ronda.i >= TAREFAS_POR_RONDA) return fimRonda();
+    if (ronda.i >= ronda.total) return fimRonda();
     desenharCaminho();
-    var disc = ronda.disc === 'mistura' ? E.escolher(anoInfo().disc) : ronda.disc;
-    var evitar = ronda.ultimos.filter(function (u) { return u.d === disc; }).map(function (u) { return u.i; });
-    var t = window.gerarTarefa(perfil.ano, disc, nivelDe(disc), evitar);
-    for (var g = 0; FORCAR && t.tipo !== FORCAR && g < 200; g++) t = window.gerarTarefa(perfil.ano, disc, nivelDe(disc));
+    var disc, t;
+    if (ronda.disc === 'rever') { var rv = window.MUNDO.tirarRevisao(perfil, ronda); t = rv.t; disc = rv.disc; }
+    else {
+      // nos penáltis não entra o ditado (o teclado ocupa o ecrã e quebra o ritmo do jogo)
+      disc = ronda.disc === 'mistura' || ronda.disc === 'penaltis' ? E.escolher(anoInfo().disc.filter(function (d) { return ronda.disc !== 'penaltis' || d !== 'ditado'; })) : ronda.disc;
+      var evitar = ronda.ultimos.filter(function (u) { return u.d === disc; }).map(function (u) { return u.i; });
+      t = window.gerarTarefa(perfil.ano, disc, nivelDe(disc), evitar);
+      for (var g = 0; FORCAR && t.tipo !== FORCAR && g < 200; g++) t = window.gerarTarefa(perfil.ano, disc, nivelDe(disc));
+    }
     ronda.ultimos.push({ d: disc, i: t.idx }); if (ronda.ultimos.length > 3) ronda.ultimos.shift();
     ronda.atual = { t: t, disc: disc, erros: 0 };
     $('instr').textContent = t.instr;
@@ -110,16 +128,18 @@
     var pd = ronda.porDisc[a.disc] || (ronda.porDisc[a.disc] = { ok: 0, tot: 0 });
     pd.tot++; if (a.erros === 0) pd.ok++;
     ronda.estrelas += est; ronda.i++;
-    var seguir = function () { E.elogiar(function () { proximaTarefa(); }, !textoFalar, a.erros); };
+    window.MUNDO.acertou(perfil, perfil.ano, ronda, a); guardarPerfis();
+    var depois = ronda.disc === 'penaltis' ? function () { window.MUNDO.penalti(ronda, proximaTarefa); } : proximaTarefa;
+    var seguir = function () { E.elogiar(function () { depois(); }, !textoFalar, a.erros); };
     if (textoFalar) { E.falar(textoFalar); setTimeout(seguir, 900); } else setTimeout(seguir, 250);
   }
   function fimRonda() {
-    var max = TAREFAS_POR_RONDA * 3, pct = ronda.estrelas / max;
+    var max = ronda.total * 3, pct = ronda.estrelas / max;
     var n = pct >= .8 ? 3 : pct >= .5 ? 2 : 1;
     perfil.estrelas += ronda.estrelas;
     // adaptar o nível de cada disciplina jogada
     var mudou = '';
-    Object.keys(ronda.porDisc).forEach(function (d) {
+    if (ronda.disc !== 'rever') Object.keys(ronda.porDisc).forEach(function (d) {
       var pd = ronda.porDisc[d], k = perfil.ano + '_' + d, atual = perfil.niveis[k] || 1, taxa = pd.ok / pd.tot;
       if (pd.tot >= 3 && taxa >= .8 && atual < 3) { perfil.niveis[k] = atual + 1; mudou = 'Subiste de nível! 🚀'; }
       else if (pd.tot >= 3 && taxa < .4 && atual > 1) { perfil.niveis[k] = atual - 1; }
@@ -128,6 +148,7 @@
     var cromo = null;
     var faltam = CROMOS.filter(function (c) { return perfil.cromos.indexOf(c) < 0; });
     if (faltam.length) { cromo = E.escolher(faltam); perfil.cromos.push(cromo); }
+    $('fim-mundo').innerHTML = window.MUNDO.fimRonda(perfil, perfil.ano, ronda);
     guardarPerfis();
     // feedback segundo a mentalidade de crescimento (Carol Dweck): esforço, estratégia e persistência
     var titulo, texto;
