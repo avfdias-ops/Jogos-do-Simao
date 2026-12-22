@@ -3,7 +3,7 @@
 // Liga-se ao render3d.js sem o alterar.
 (function(){
 var T=window.THREE;if(!T||!window.R3)return;
-var CX=500,CY=320,TW=[[-1,-1],[1,-1],[-1,1],[1,1]].map(function(q){return[q[0]*817,535,q[1]*640]});
+var D=R3.dims||{CX:500,CY:320},CX=D.CX,CY=D.CY,TW=[[-1,-1],[1,-1],[-1,1],[1,1]].map(function(q){return[q[0]*(CX+330)*.985,535,q[1]*(CY+330)*.985]});
 var V={scene:null,renderer:null,built:false,lastChild:null,kitMats:[]};
 function X(x){return x-CX}function Z(y){return y-CY}
 function tex(w,h,draw){var c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);var t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t}
@@ -15,6 +15,7 @@ var SP=T.Scene.prototype,oUMW=SP.updateMatrixWorld;
 SP.updateMatrixWorld=function(f){if(!V.built){V.scene=this;V.built=true;try{build()}catch(e){console.warn(e)}SP.updateMatrixWorld=oUMW}return oUMW.call(this,f)};
 
 var sh=[],beams=[],dust=null,rings=[],prev=[],ballPrev=null,sprintT=0;
+function moreShadows(n){while(sh.length<n){var m=new T.Mesh(V.shGeo,V.shMat);m.visible=false;m.renderOrder=1;V.scene.add(m);sh.push(m)}V.lastChild=V.scene.children[V.scene.children.length-1]}
 function build(){
   var S=V.scene;
   // 1) sombras suaves dos quatro holofotes (como nos estádios à noite)
@@ -22,7 +23,7 @@ function build(){
     c.beginPath();c.moveTo(w*.18,h);c.lineTo(w*.82,h);c.lineTo(w,0);c.lineTo(0,0);c.closePath();c.fill()});
   var sg=new T.PlaneGeometry(9,1);sg.translate(0,.5,0);sg.rotateX(-Math.PI/2);
   var sm=new T.MeshBasicMaterial({map:st,color:0x000000,transparent:true,opacity:.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
-  for(var i=0;i<40;i++){var m=new T.Mesh(sg,sm);m.visible=false;m.renderOrder=1;S.add(m);sh.push(m)}
+  V.shGeo=sg;V.shMat=sm;moreShadows(88);
   // 2) feixes de luz dos holofotes
   TW.forEach(function(tw,k){var tgt=new T.Vector3(tw[0]*.22,0,tw[2]*.22),apex=new T.Vector3(tw[0],tw[1],tw[2]),dir=tgt.clone().sub(apex),len=dir.length();dir.normalize();
     var geo=new T.ConeGeometry(300,len,32,1,true);geo.translate(0,-len/2,0);
@@ -81,7 +82,7 @@ function ringUpdate(dt){rings.forEach(function(r){if(r.t>=1){r.m.visible=false;r
 function update(s,mode,dt,o){
   if(!V.built)return;var S=V.scene;
   if(S.children[S.children.length-1]!==V.lastChild){V.lastChild=S.children[S.children.length-1];patchKits()}
-  var ps=s&&s.p||[],lq=low(),play=mode==='play'||mode==='goal'||mode==='replay'||mode==='kick';
+  var ps=s&&s.p||[];if(ps.length*4>sh.length)moreShadows(ps.length*4);var lq=low(),play=mode==='play'||mode==='goal'||mode==='replay'||mode==='kick';
   // sombras dos holofotes
   for(var i=0;i<sh.length;i++){var p=ps[i>>2],m=sh[i];if(!p||o&&o.intro>0&&false){m.visible=false;continue}
     var tw=TW[i&3],px=X(p.x),pz=Z(p.y),dx=px-tw[0],dz=pz-tw[2],dist=Math.sqrt(dx*dx+dz*dz)||1;
