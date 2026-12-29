@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#12203f"><meta name="robots" content="noindex">
+<title>Cidade Golaço</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231e66f5'/><text x='32' y='46' font-size='40' text-anchor='middle'>🏙️</text></svg>">
+<link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#12203f;font-family:"Avenir Next Rounded","Nunito","Trebuchet MS",system-ui,sans-serif;color:#fff;touch-action:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:4px solid #ffc400;outline-offset:3px}
+.fx{position:fixed}.esc{display:none!important}
+#c{position:fixed;left:0;top:0;width:100%;height:100%;display:block}
+#toque{position:fixed;left:0;top:0;right:0;bottom:0;touch-action:none}
+#hud{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hud button{pointer-events:auto}
+#mini{position:absolute;left:14px;top:14px;width:148px;height:148px;border-radius:50%;border:4px solid #fff;box-shadow:0 4px 0 rgba(10,20,50,.45);overflow:hidden;background:#4b505a;padding:0}
+#mini canvas{width:100%;height:100%;display:block}#mini b{position:absolute;left:50%;top:1px;transform:translateX(-50%);font-size:14px;text-shadow:0 1px 3px #000}
+#dir{position:absolute;right:14px;top:14px;display:flex;gap:8px;align-items:center}
+.pil{background:rgba(14,26,58,.82);border-radius:24px;padding:9px 15px;font-weight:800;font-size:19px;min-height:46px;display:flex;align-items:center;gap:7px}
+.red{width:46px;height:46px;border-radius:50%;background:rgba(14,26,58,.82);font-size:21px}
+#tarefa{position:absolute;left:50%;top:14px;transform:translateX(-50%);max-width:min(46vw,470px);background:#fff;color:#12203f;border-radius:16px;padding:9px 16px;font-weight:800;font-size:17px;line-height:1.25;text-align:center;box-shadow:0 4px 0 rgba(10,20,50,.35)}
+#tarefa small{display:block;color:#b23a00;font-size:14px;margin-top:2px}
+#aviso{position:absolute;left:50%;top:25%;transform:translateX(-50%);font-weight:900;font-size:27px;text-align:center;width:88%;text-shadow:0 2px 0 #12203f,0 0 10px #12203f;opacity:0;transition:opacity .25s}
+#acoes{position:absolute;right:16px;bottom:18px;width:300px;height:220px}
+.ac{position:absolute;border-radius:50%;background:rgba(255,255,255,.92);color:#12203f!important;font-size:30px;font-weight:900;box-shadow:0 5px 0 rgba(10,20,50,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;touch-action:none!important}
+.ac span{font-size:12px;margin-top:4px}.ac:active,.ac.on{transform:translateY(4px);box-shadow:0 1px 0 rgba(10,20,50,.45);background:#ffe58a}
+#bA{width:104px;height:104px;right:0;bottom:0;background:#2fbf63;color:#fff!important}#bA.on{background:#23994e}
+#bB{width:80px;height:80px;right:114px;bottom:0}#bE{width:80px;height:80px;right:4px;bottom:118px;background:#ffc400}#bK{width:80px;height:80px;right:98px;bottom:92px}
+#joy{position:absolute;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.65);left:34px;bottom:34px}
+#joy i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(10,20,50,.4)}
+#vel{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-weight:900;font-size:25px;text-shadow:0 2px 5px #12203f;text-align:center}#vel small{font-size:13px}
+.fala{position:absolute;background:#fff;color:#12203f;border-radius:13px;padding:5px 11px;font-weight:800;font-size:15px;transform:translate(-50%,-100%);white-space:nowrap}
+.tela{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:16px}
+#ini{background:linear-gradient(90deg,rgba(12,24,60,.9),rgba(12,24,60,.45) 48%,rgba(12,24,60,0) 72%);justify-content:flex-start;padding:5vh 6vw}
+#ini h1{font-size:clamp(46px,9vw,92px);line-height:.9;font-weight:900;letter-spacing:-.02em;color:#fff}#ini h1 em{font-style:normal;color:#ffc400}
+#ini p{font-size:19px;max-width:23em;margin:16px 0 22px;line-height:1.4}
+.bt{display:block;background:#ffc400;color:#12203f;font-weight:900;font-size:21px;border-radius:17px;padding:14px 26px;min-height:54px;box-shadow:0 5px 0 rgba(10,20,50,.5)}.bt:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(10,20,50,.5)}
+.bt.b{background:#fff}.bt.v{background:#2fbf63;color:#fff}.fila{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+#modal{background:rgba(12,24,60,.62)}
+.cx{background:#fff;color:#12203f;border-radius:24px;max-width:640px;width:100%;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;padding:22px 24px;touch-action:pan-y}
+.cx h2{font-size:27px;line-height:1.1;font-weight:900}.cx p{font-size:18px;line-height:1.42;margin-top:9px}.cx .q{color:#1a55cc;font-weight:800;font-size:16px}
+.cx .bt{box-shadow:0 5px 0 rgba(10,20,50,.22)}.cx .bt.b{background:#e6ebf5}
+.top{display:flex;gap:14px;align-items:center}.top .ic{font-size:44px;width:70px;height:70px;border-radius:20px;background:#e6ebf5;display:flex;align-items:center;justify-content:center;flex:none}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-top:14px}
+.it{background:#e6ebf5;border-radius:16px;padding:12px;text-align:left;font-weight:800;font-size:16px;color:#12203f;min-height:62px}.it small{display:block;font-weight:600;font-size:14px;margin-top:3px;color:#40507a}.it.sel{background:#ffe58a}.it.fx0{opacity:.6}
+.cores{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.cores button{width:48px;height:48px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #b9c3dc;font-size:12px;font-weight:900}.cores button.sel{box-shadow:0 0 0 4px #1e66f5}
+#gm{width:100%;border-radius:16px;margin-top:12px;display:block;touch-action:manipulation}
+#rodar{background:#12203f;text-align:center;font-size:21px;font-weight:800}
+@media(max-height:520px){#mini{width:104px;height:104px}#acoes{transform:scale(.86);transform-origin:100% 100%}#tarefa{font-size:15px}#joy{bottom:18px;left:24px}#ini p{font-size:16px;margin:9px 0 10px}}
+@media(max-width:640px){#tarefa{top:124px;max-width:92vw;width:max-content}#mini{width:100px;height:100px}#aviso{top:32%;font-size:23px}#ini{background:rgba(12,24,60,.62)}#acoes{transform:scale(.88);transform-origin:100% 100%}.red{width:42px;height:42px}#dir{gap:5px;right:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c"></canvas><div id="toque"></div>
+<div id="hud" class="esc">
+ <button id="mini" aria-label="Abrir o mapa"><canvas id="mc" width="200" height="200"></canvas><b>N</b></button>
+ <div id="tarefa" class="esc"></div>
+ <div id="dir"><div class="pil">🪙 <span id="moe">0</span></div><button class="red" id="bR" aria-label="Rádio">📻</button><button class="red" id="bP" aria-label="Pausa">⏸</button></div>
+ <div id="aviso" role="status"></div><div id="falas"></div>
+ <div id="joy"><i></i></div><div id="vel" class="esc"></div>
+ <div id="acoes"><button class="ac" id="bA">▲<span>Acelerar</span></button><button class="ac" id="bB">▼<span>Travar</span></button><button class="ac" id="bE">🚗<span>Entrar</span></button><button class="ac" id="bK">⚽<span>Chutar</span></button></div>
+</div>
+<div id="ini" class="tela"><div><h1>Cidade <em>Golaço</em></h1><p id="iniT">Uma cidade inteira para explorar, a pé ou ao volante. Ajuda quem precisa, treina a condução e descobre as bolas douradas escondidas.</p><div class="fila"><button class="bt" id="bJ" disabled>A construir a cidade…</button></div></div></div>
+<div id="modal" class="tela esc"><div class="cx" id="cx" role="dialog"></div></div>
+<script src="lib/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
+<script src="dados.js"></script><script src="som.js"></script><script src="mundo.js"></script><script src="atores.js"></script><script src="missoes.js"></script><script src="jogo.js"></script>
+</body></html>
