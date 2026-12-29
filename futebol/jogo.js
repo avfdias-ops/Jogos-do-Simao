@@ -34,7 +34,7 @@ let bannerT=null;
 function banner(k,t,ms){$('bk').innerHTML=k;$('bt').innerHTML=t;const b=$('banner');b.classList.add('on');clearTimeout(bannerT);bannerT=setTimeout(()=>b.classList.remove('on'),ms||2600)}
 
 // ---------- Conquistas ----------
-const ACH=[['golo1','⚽','Primeiro golo','O Simão marca um golo'],['assist','🎯','Assistência','O Simão faz um passe para golo'],['vit','✅','Primeira vitória','Ganha um jogo'],['hat','🎩','Hat-trick','3 golos do Simão num jogo'],['longe','🚀','Golo de longe','Marca de muito longe'],['goleada','💥','Goleada','Ganha por 4 ou mais'],['zero','🧤','Baliza a zeros','Ganha sem sofrer golos'],['finta','✨','Mestre da finta','Faz 10 fintas'],['motm','⭐','Homem do jogo','Nota 7.5 ou mais'],['dificil','🔥','Coragem','Ganha no Difícil'],['ouro','🥇','Golo de Ouro','Ganha no golo de ouro'],['campeao','🏆','Campeão da Taça','Ganha um torneio'],['g25','💯','25 golos','25 golos do Simão no total'],['carreira','👑','Campeão da Liga','Ganha a liga na Carreira'],['transfer','✈️','Transferência','Muda de clube na Carreira'],['amigo','🤝','Jogo com amigo','Joga online com um amigo'],['persiste','💪','Nunca desiste','Joga outra vez depois de perder ou empatar'],['treino','🧠','Treino a sério','Joga 10 jogos: o treino faz crescer'],['cabeca','💫','Golo de cabeça','O Simão marca de cabeça']];
+const ACH=[['golo1','⚽','Primeiro golo','O Simão marca um golo'],['assist','🎯','Assistência','O Simão faz um passe para golo'],['vit','✅','Primeira vitória','Ganha um jogo'],['hat','🎩','Hat-trick','3 golos do Simão num jogo'],['longe','🚀','Golo de longe','Marca de muito longe'],['goleada','💥','Goleada','Ganha por 4 ou mais'],['zero','🧤','Baliza a zeros','Ganha sem sofrer golos'],['finta','✨','Mestre da finta','Faz 10 fintas'],['motm','⭐','Homem do jogo','Nota 7.5 ou mais'],['dificil','🔥','Coragem','Ganha no Difícil'],['ouro','🥇','Golo de Ouro','Ganha no golo de ouro'],['campeao','🏆','Campeão da Taça','Ganha um torneio'],['g25','💯','25 golos','25 golos do Simão no total'],['carreira','👑','Campeão da Liga','Ganha a liga na Carreira'],['transfer','✈️','Transferência','Muda de clube na Carreira'],['amigo','🤝','Jogo com amigo','Joga online com um amigo'],['persiste','💪','Nunca desiste','Joga outra vez depois de perder ou empatar'],['treino','🧠','Treino a sério','Joga 10 jogos: o treino faz crescer'],['cabeca','💫','Golo de cabeça','O Simão marca de cabeça'],['penaltis','🥅','Sangue-frio','Ganha um desempate por penáltis']];
 const toastQ=[];let toastBusy=false;
 function unlock(id){const C=store('golaco_conq')||{};if(C[id])return;C[id]=Date.now();store('golaco_conq',C);const a=ACH.find(x=>x[0]===id);if(a){toastQ.push(`${a[1]} Conquista: ${a[2]}!`);nextToast()}}
 function nextToast(){if(toastBusy||!toastQ.length)return;toastBusy=true;const t=$('toast');t.textContent=toastQ.shift();t.classList.add('on');setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{toastBusy=false;nextToast()},450)},2300)}
@@ -500,6 +500,8 @@ function updateReplay(g,dt){
   if(g.repI>=r.length-1)afterGoal(g);
 }
 function timeUp(g){
+  if(mode==='cup'&&g.score[0]===g.score[1]&&!g.golden&&window.Penaltis){sWhistle(true);state='pens';crowdLevel(.05);
+    setTimeout(()=>{window.Penaltis.start({A:penTeam(g.teams[0],g.shirts[0]),B:penTeam(g.teams[1],g.shirts[1]),heroN:19,heroName:'SIMÃO',som:soundOn,say,dif:g.dk==='facil'?0:g.dk==='dificil'?2:1,modo:'cup',onEnd:r=>{g.pens=r.pens;g.penWin=r.win;endMatch(g)}})},1200);return}
   if(mode==='cup'&&g.score[0]===g.score[1]&&!g.golden){g.golden=true;sWhistle(true);setupKickoff(g,Math.random()<.5?0:1);g.msg='Golo de Ouro! Quem marcar ganha!';g.msgT=2.4;updHud();return}
   sWhistle(true);endMatch(g);
 }
@@ -569,7 +571,7 @@ $('nextBtn').addEventListener('click',()=>{audio();store('golaco_eq_'+league,myT
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;audio();const go=b.dataset.go;
   if(go==='menu'){if(pickStep===1&&!$('sTeams').classList.contains('hidden')&&b.closest('#sTeams')){pickStep=0;renderTeams();return}menu()}
-  else if(go==='quick')openTeams('quick',b.dataset.lg);else if(go==='cup')openTeams('cup',b.dataset.lg);else if(go==='help')show('sHelp');
+  else if(go==='quick')openTeams('quick',b.dataset.lg);else if(go==='cup')openTeams('cup',b.dataset.lg);else if(go==='help')show('sHelp');else if(go==='pens'){if(window.Penaltis)penChallenge()}
   else if(go==='career'){renderCareer();show('sCareer')}else if(go==='ach'){renderAch();show('sAch')}
   else if(go==='online'){netClose();renderOnline('pick');show('sOnline')}});
 function menu(){netClose();G=null;state='menu';crowdLevel(0);const n=store('golaco_trofeus')||0;const nm=Object.keys(store('golaco_conq')||{}).length;$('trophies').textContent=[n?`🏆 Troféus: ${n}`:'',nm?`🏅 Conquistas: ${nm}/${ACH.length}`:''].filter(Boolean).join('  ·  ');$('soundBtn').textContent=soundOn?'🔊 Som: Ligado':'🔇 Som: Desligado';show('sMenu')}
@@ -582,6 +584,10 @@ function renderCup(){
   $('cupPlay').textContent=`Jogar ${ROUNDS[cup.round].toLowerCase()} ⚽`;
 }
 $('cupPlay').addEventListener('click',()=>{audio();startMatch(cup.team,cup.opps[cup.round])});
+function penTeam(t,sh){sh=sh||{};return{name:t.name,short:t.short||t.name,c1:sh.c1||t.c1,c2:sh.c2||t.c2,gk:sh.gk||t.gk,crest:miniCrest(t,26)}}
+function penChallenge(){const L=CLUBS,me=L.find(t=>/AFS/.test(t.short||t.name))||L[0];let op=L[Math.floor(Math.random()*L.length)];if(op===me)op=L[(L.indexOf(me)+1)%L.length];
+  G=null;state='pens';crowdLevel(0);show(null);
+  window.Penaltis.start({A:penTeam(me),B:penTeam(op),heroN:19,heroName:'SIMÃO',som:soundOn,say,dif:diffKey==='facil'?0:diffKey==='dificil'?2:1,modo:'treino',sair:()=>menu(),onEnd:r=>{if(r.win===0)unlock('penaltis');const T=store('golaco_tot')||{};T.pen=(T.pen||0)+1;store('golaco_tot',T);menu()}})}
 function startMatch(h,a){
   if(!R3ok)return;
   const minutes=mode==='cup'?2:durMin;
@@ -657,12 +663,12 @@ $('careerBox').addEventListener('click',e=>{const t=e.target.closest('button');i
   else if(t.dataset.offer!==undefined){const i=+t.dataset.offer;if(i!==career.club){career.club=i;unlock('transfer')}career.season++;newSeason(career);store('golaco_carreira',career);renderCareer();$('sCareer').scrollTop=0}
   else if(t.id==='carReset'){if(t.dataset.ok){careerStart();renderCareer()}else{t.dataset.ok=1;t.textContent='Toca outra vez para começar do zero'}}});
 function endMatch(g){
-  state='end';crowdLevel(.02);const[s0,s1]=g.score;const win=s0>s1,draw=s0===s1;
-  $('endScore').innerHTML=`${crest(g.teams[0],56)}<span>${s0} - ${s1}</span>${crest(g.teams[1],56)}`;
+  state='end';crowdLevel(.02);const[s0,s1]=g.score;const pw=g.pens?g.penWin:-1;const win=s0>s1||pw===0,draw=s0===s1&&pw<0;
+  $('endScore').innerHTML=`${crest(g.teams[0],56)}<span>${s0} - ${s1}${g.pens?`<small style="display:block;font-size:.5em">penáltis ${g.pens[0]}-${g.pens[1]}</small>`:''}</span>${crest(g.teams[1],56)}`;
   let title=win?'Vitória! 🎉':draw?'Empate!':'Derrota...',sub=win?'Lutaste em cada bola, e isso fez a diferença!':draw?'Jogaste com garra! Treina os remates e tenta outra vez.':'Esforçaste-te muito! Cada jogo é treino, e o treino faz-te melhor.';
   let main='Jogar outra vez',act=()=>startMatch(g.ti[0],g.ti[1]);
   const T=store('golaco_tot')||{};T.jogos=(T.jogos||0)+1;T.vit=(T.vit||0)+(win?1:0);T.golos=(T.golos||0)+g.heroG;T.assist=(T.assist||0)+g.heroA;T.fintas=(T.fintas||0)+g.fintas;store('golaco_tot',T);
-  if(win){unlock('vit');if(s0-s1>=4)unlock('goleada');if(s1===0)unlock('zero');if(g.dk==='dificil')unlock('dificil');if(g.golden)unlock('ouro')}
+  if(win){unlock('vit');if(s0-s1>=4)unlock('goleada');if(s1===0)unlock('zero');if(g.dk==='dificil')unlock('dificil');if(g.golden)unlock('ouro');if(g.pens)unlock('penaltis')}
   if(!win)store('golaco_persiste',true);if(T.jogos>=10)unlock('treino');if(T.golos>=25)unlock('g25');if(T.fintas>=10)unlock('finta');
   const rating=Math.min(10,6+g.heroG*1.2+g.heroA*.6+(win?.6:draw?.2:0)+Math.min(.6,g.fintas*.1));if(rating>=7.5)unlock('motm');
   $('endStats').innerHTML=`<div class="motm">⭐ Nota do ${g.heroes&&g.heroes[0]&&!g.heroes[0].simao?'craque':'Simão'}: ${rating.toFixed(1)} · ⚽ ${g.heroG} · 🎯 ${g.heroA}${rating>=7.5?' · HOMEM DO JOGO!':''}</div><div class="motm">${effortLine(g)}</div>`+statsHTML(g);
@@ -904,6 +910,7 @@ function netRematch(){if(!net||!net.live)return menu();if(net.role==='host')host
 let last=performance.now(),hudT=0;const perf={t:0,n:0,done:false};
 function loop(now){
   const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;
+  if(state==='pens'){requestAnimationFrame(loop);return}
   if(G&&state==='play'&&!perf.done){perf.t+=rdt;perf.n++;if(perf.t>3){perf.done=true;if(perf.n/perf.t<32&&R3ok)R3.setLow()}}
   const g=G;
   if(g&&R3ok&&isGuest())guestFrame(g,dt);
