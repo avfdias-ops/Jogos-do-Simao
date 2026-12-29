@@ -47,3 +47,5 @@ window.carregaMapa=async function(){
   window.MAPA={W,H,esfera,grelha,terra,paises,continentes};
   return window.MAPA;
 };
+/* modo Línguas do Mundo */
+(function(){var s=document.createElement("script");s.src="linguas.js?v=14";document.body.appendChild(s)})();
