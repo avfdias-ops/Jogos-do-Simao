@@ -121,3 +121,5 @@ function caderneta(){
 }
 if(album)new MutationObserver(caderneta).observe(album,{childList:true});
 })();
+/* modo Línguas do Mundo */
+(function(){var s=document.createElement("script");s.src="linguas.js?v=14";document.body.appendChild(s)})();
