@@ -16,10 +16,10 @@ B.CAT={
  numero:{n:'Número',l:[['','Sem'],['7','7'],['9','9'],['10','10'],['1','1'],['11','11'],['19','19'],['23','23'],['99','99']]},
  calcas:{n:'Calças',l:[['a1','#23283b'],['a2','#2b59c3'],['a3','#ffffff'],['a4','#b3202c'],['a5','#6b7a3a'],['a6','#ffb703']]},
  tenis:{n:'Ténis',l:[['t1','#ffffff'],['t2','#ff3d8b'],['t3','#b6ff3b'],['t4','#23283b'],['t5','#ffcf24',60]]},
- chapeu:{n:'Chapéu',l:[['nada','Nenhum'],['bone','Boné'],['gorro','Gorro',30],['fones','Auscultadores',45],['cone','Cone',50],['mago','Feiticeiro',90],['astro','Capacete espacial',140],['coroa','Coroa',200]]},
- costas:{n:'Costas',l:[['nada','Nada'],['mochila','Mochila',35],['capa','Capa',70],['bola','Bola às costas',60],['jato','Mochila a jato',150],['asas','Asas',220]]},
- rasto:{n:'Rasto',l:[['nada','Nenhum'],['po','Pó',25],['agua','Bolhas',60],['fogo','Fogo',110],['arco','Arco-íris',180]]}};
-B.RASTO={po:['#e8d9b8','#cdbb92'],agua:['#6fd3ff','#c9f1ff'],fogo:['#ff5a1f','#ffb703','#ffe45c'],arco:['#ff4d5e','#ffb703','#5be37d','#3da5ff','#b26bff']};
+ chapeu:{n:'Chapéu',l:[['nada','Nenhum'],['bone','Boné'],['gorro','Gorro',30],['fones','Auscultadores',45],['cone','Cone',50],['mago','Feiticeiro',90],['astro','Capacete espacial',140],['coroa','Coroa',200],['estrelas','Auréola de estrelas','vip']]},
+ costas:{n:'Costas',l:[['nada','Nada'],['mochila','Mochila',35],['capa','Capa',70],['bola','Bola às costas',60],['jato','Mochila a jato',150],['asas','Asas',220],['ouro','Capa dourada','vip']]},
+ rasto:{n:'Rasto',l:[['nada','Nenhum'],['po','Pó',25],['agua','Bolhas',60],['fogo','Fogo',110],['arco','Arco-íris',180],['ouro','Pó de estrelas','vip']]}};
+B.RASTO={po:['#e8d9b8','#cdbb92'],agua:['#6fd3ff','#c9f1ff'],fogo:['#ff5a1f','#ffb703','#ffe45c'],ouro:['#ffcf24','#fff3b0','#ffffff'],arco:['#ff4d5e','#ffb703','#5be37d','#3da5ff','#b26bff']};
 B.PAD={pele:'p2',cabelo:'curto',corcab:'c2',cara:'riso',camisola:'s2',numero:'10',calcas:'a1',tenis:'t1',chapeu:'nada',costas:'nada',rasto:'nada'};
 B.meu=function(){var o={};for(var k in B.PAD)o[k]=B.g.av[k]===undefined?B.PAD[k]:B.g.av[k];return o};
 B.artigo=function(c,id){return B.CAT[c].l.filter(function(a){return a[0]===id})[0]||B.CAT[c].l[0]};
@@ -57,9 +57,10 @@ B.boneco=function(o){var g=new T.Group(),corpo=new T.Group();g.add(corpo);var pe
  if(hat==='mago'){pe(cb,cr(1.1,.07,1.1,.03),'#5b34c9',0,.7,0);pe(cb,cone(.36,.95,8),'#5b34c9',0,1.18,0);pe(cb,cr(.74,.1,.74,.04),'#ffcf24',0,.78,0)}
  if(hat==='astro'){pe(cb,cr(.98,.92,.92,.2),new T.MeshLambertMaterial({color:0xbfe9ff,transparent:true,opacity:.3,depthWrite:false}),0,.36,0);pe(cb,cr(.92,.14,.8,.05),'#ffffff',0,-.02,0)}
  if(hat==='coroa'){pe(cb,cr(.7,.16,.64,.04),'#ffcf24',0,.72,0,.25);[[-.3,.28],[0,.28],[.3,.28],[-.3,-.28],[0,-.28],[.3,-.28]].forEach(function(p,i){pe(cb,cr(.13,.26,.1,.04),'#ffcf24',p[0],.88,p[1],.25);if(i<3)pe(cb,cr(.08,.08,.06,.02),i===1?'#e63946':'#1d6ff2',p[0],.72,.33,.4)})}
+ if(hat==='estrelas')for(i=0;i<6;i++){var es=pe(cb,cr(.16,.16,.16,.04),'#ffe45c',Math.cos(i*1.047)*.52,.98,Math.sin(i*1.047)*.52,.7);es.rotation.set(.8,i,.8)}
  var co=o.costas,capa=null,asas=[];
  if(co==='mochila'){pe(corpo,cr(.6,.6,.28,.1),'#ff7a1a',0,1,-.38);pe(corpo,cr(.4,.24,.12,.05),'#ffcf24',0,.88,-.55)}
- if(co==='capa'){capa=new T.Group();capa.position.set(0,1.3,-.26);corpo.add(capa);pe(capa,cr(.78,1,.06,.02),'#e63946',0,-.5,0)}
+ if(co==='capa'||co==='ouro'){capa=new T.Group();capa.position.set(0,1.3,-.26);corpo.add(capa);pe(capa,cr(.78,1,.06,.02),co==='ouro'?'#ffcf24':'#e63946',0,-.5,0,co==='ouro'?.35:0)}
  if(co==='bola'){pe(corpo,new T.IcosahedronGeometry(.3,1),B.mat("#ffffff"),0,1,-.5);pe(corpo,cr(.2,.2,.05,.02),'#23283b',0,1,-.79)}
  if(co==='jato'){[-.2,.2].forEach(function(x){pe(corpo,cr(.28,.66,.28,.1),'#c9d3e6',x,1.02,-.4);pe(corpo,cone(.14,.2,8),'#e63946',x,1.45,-.4);pe(corpo,cr(.16,.16,.16,.05),'#ff7a1a',x,.64,-.4,.7)})}
  if(co==='asas')[-1,1].forEach(function(l){var q=new T.Group();q.position.set(l*.12,1.16,-.28);corpo.add(q);for(var i=0;i<3;i++){var m=pe(q,cr(.62-.12*i,.2,.07,.03),'#ffffff',l*(.38-.05*i),.16-i*.19,0,.15);m.rotation.z=l*.35}q.l=l;asas.push(q)});

@@ -8,6 +8,8 @@ B.g=(function(){var o={};try{o=JSON.parse(localStorage.getItem(CH))||{}}catch(e)
 B.grava=function(){try{localStorage.setItem(CH,JSON.stringify(B.g))}catch(e){}};
 B.conta=function(k,n){B.g.cont[k]=(B.g.cont[k]||0)+(n||1);if(B.verMedalhas)B.verMedalhas();B.grava();return B.g.cont[k]};
 B.moedas=function(n){B.g.moedas+=n;B.grava();var e=document.getElementById('nmoedas');if(e)e.textContent=B.g.moedas};
+// números grandes em português: 12,3 mil; 4,5 M; 7,8 mil M; 1,2 B
+B.num=function(n){n=Math.floor(n);if(n<1e4)return String(n);var u=['','mil','M','mil M','B','mil B','T','mil T','Q'],i=0;while(n>=1e3&&i<u.length-1){n/=1e3;i++}return(n<100?(Math.floor(n*10)/10).toString().replace('.',','):Math.floor(n))+' '+u[i]};
 B.rnd=function(a,b){return a+Math.random()*(b-a)};
 B.um=function(l){return l[Math.floor(Math.random()*l.length)]};
 B.semente=function(s){return function(){s=(s*16807)%2147483647;return s/2147483647}};
@@ -119,7 +121,7 @@ var V=B.v={a:0,p:.42,d:8.5,livre:0,x:0,y:0,z:0};
 function camara(e,dt,ja){var w=B.w;if(w.camara){w.camara(B.cam,dt);return}
  var k=ja?1:1-Math.exp(-dt*12);V.x+=(e.x-V.x)*k;V.z+=(e.z-V.z)*k;V.y+=(e.y+1.5-V.y)*(ja?1:1-Math.exp(-dt*7));
  V.livre-=dt;if(V.livre<=0&&(Math.abs(I.x)>.15)&&I.y>-.4)V.a-=I.x*dt*1.1; // a câmara acompanha as curvas
- var cp=Math.cos(V.p),ux=Math.sin(V.a)*cp,uy=Math.sin(V.p),uz=Math.cos(V.a)*cp,d=w.dist||V.d,L=w.perto(e,d),i,q;
+ var cp=Math.cos(V.p),ux=Math.sin(V.a)*cp,uy=Math.sin(V.p),uz=Math.cos(V.a)*cp,d=(w.dist||V.d)*(e.esc>1?1+(e.esc-1)*.6:1),L=w.perto(e,d),i,q;
  for(q=1.4;q<d;q+=.4){var px=V.x+ux*q,py=V.y+uy*q,pz=V.z+uz*q,bate=false;for(i=0;i<L.length;i++){var s=L[i];if(!s.fora&&!s.fino&&Math.abs(px-s.x)<s.w/2+.2&&Math.abs(py-s.y)<s.h/2+.2&&Math.abs(pz-s.z)<s.d/2+.2){bate=true;break}}if(bate){d=Math.max(1.6,q-.4);break}}
  V.r=V.r===undefined||ja?d:d<V.r?d:V.r+(d-V.r)*Math.min(1,dt*4);
  B.cam.position.set(V.x+ux*V.r,V.y+uy*V.r,V.z+uz*V.r);B.cam.lookAt(V.x,V.y,V.z)}
