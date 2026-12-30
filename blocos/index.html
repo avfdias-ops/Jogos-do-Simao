@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#16264d"><meta name="robots" content="noindex">
+<title>Planeta Bloco</title><link rel="icon" href="icone.svg"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;background:#16264d;font-family:"Arial Rounded MT Bold",Nunito,Verdana,Arial,sans-serif;color:#16264d;touch-action:none}
+#c{position:absolute;top:0;left:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;font-weight:800;border:0;cursor:pointer;color:inherit;touch-action:manipulation}
+#topo{position:absolute;top:0;left:0;right:0;padding:14px 16px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+#topo>div{display:flex}#topo button{pointer-events:auto}
+.pil{background:#fff;border-radius:16px;height:52px;padding:0 16px;display:flex;align-items:center;font-size:21px;font-weight:800;box-shadow:0 5px 0 rgba(22,38,77,.28)}
+.ico{width:56px;height:52px;border-radius:16px;background:#fff;font-size:25px;margin-left:9px;align-items:center;justify-content:center;display:flex;box-shadow:0 5px 0 rgba(22,38,77,.28)}.ico:active{transform:translateY(4px);box-shadow:none}
+#hud{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#16264d;color:#fff;border-radius:16px;padding:14px 18px;font-size:18px;font-weight:800;white-space:nowrap;display:none;pointer-events:none}
+#msg{position:absolute;top:84px;left:50%;transform:translate(-50%,-16px);opacity:0;transition:.25s;background:#fff;border-radius:18px;padding:12px 20px;font-size:19px;font-weight:700;line-height:1.3;max-width:min(560px,86vw);text-align:center;pointer-events:none;box-shadow:0 6px 0 rgba(22,38,77,.22)}#msg.on{opacity:1;transform:translate(-50%,0)}
+#grande{position:absolute;top:34%;left:0;right:0;text-align:center;font-size:min(92px,13vw);font-weight:900;color:#fff;text-shadow:0 5px 0 #16264d,0 0 22px rgba(22,38,77,.6);opacity:0;pointer-events:none}#grande.on{animation:gr .95s}
+@keyframes gr{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+#balao{position:absolute;display:none;transform:translate(-50%,-100%);background:#fff;border-radius:16px;padding:10px 14px;font-size:17px;font-weight:700;width:240px;text-align:center;line-height:1.25;pointer-events:none}
+#joy{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;border:5px solid rgba(255,255,255,.75);background:rgba(22,38,77,.22);display:none;pointer-events:none}#joy.on{display:block}
+#joyp{position:absolute;left:31px;top:31px;width:60px;height:60px;border-radius:50%;background:#fff}
+#dica{position:absolute;left:44px;bottom:44px;width:120px;height:120px;border-radius:50%;border:4px dashed rgba(255,255,255,.6);pointer-events:none}#joy.on~#dica{display:none}
+.gb{position:absolute;border-radius:50%;align-items:center;justify-content:center;display:flex;box-shadow:0 8px 0 rgba(22,38,77,.35);touch-action:none}.gb.p{transform:translateY(6px);box-shadow:0 2px 0 rgba(22,38,77,.35)}
+#bsalto{right:34px;bottom:38px;width:118px;height:118px;background:#ffcf24;font-size:21px}#bacao{right:166px;bottom:28px;width:96px;height:96px;background:#fff;font-size:48px;display:none}
+#barra{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;max-width:calc(100vw - 400px);background:rgba(22,38,77,.88);border-radius:20px;padding:9px}
+#ferr{display:flex;margin-bottom:7px}.fer{background:#31457c;color:#fff;border-radius:12px;margin:0 3px;padding:5px 9px;font-size:12px;min-width:60px;min-height:50px}.fer b{display:block;font-size:20px}.fer.on{background:#ffcf24;color:#16264d}
+#blocos{display:flex;overflow-x:auto;max-width:100%;touch-action:pan-x;-webkit-overflow-scrolling:touch;padding:4px}.blo{flex:0 0 46px;height:46px;border-radius:10px;margin:0 3px;font-size:24px;border:3px solid rgba(255,255,255,.35)}.blo.on{border-color:#fff;transform:scale(1.12)}
+.pn{position:absolute;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;background:rgba(16,28,62,.55)}
+.cx{background:#fff;border-radius:28px;padding:26px 30px;width:min(700px,94vw);max-height:92vh;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;position:relative}
+h2{font-size:32px;margin-bottom:14px;padding-right:60px;line-height:1.1}.fechar{position:absolute;right:18px;top:18px;width:52px;height:52px;border-radius:16px;background:#e8edfb;font-size:22px}
+.bot{border-radius:18px;padding:15px 24px;font-size:21px;margin:6px;color:#16264d;box-shadow:0 6px 0 rgba(22,38,77,.25)}.bot:active{transform:translateY(5px);box-shadow:none}.v{background:#5be37d}.a{background:#ffcf24}.c{background:#cfe0ff}
+#inicio{background:linear-gradient(180deg,rgba(16,28,62,.15),rgba(16,28,62,.62));flex-direction:column;justify-content:flex-end;padding-bottom:7vh}
+#inicio h1{font-size:min(112px,14.5vw);line-height:.92;color:#fff;text-align:center;letter-spacing:-3px;text-shadow:0 7px 0 #16264d}#inicio h1 span{color:#ffcf24}#inicio p{color:#fff;font-size:21px;font-weight:700;margin:16px 20px 18px;text-align:center}
+#inicio .bot{font-size:27px;padding:18px 40px}
+#ltorres{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px}.cartao{border-radius:20px;padding:18px;text-align:left;color:#fff;min-height:130px;display:flex;flex-direction:column;text-shadow:0 1px 2px rgba(0,0,0,.35)}.cartao b{font-size:23px}.cartao span{font-size:16px;margin-top:4px}.cartao i{font-style:normal;font-size:16px;margin-top:auto;padding-top:10px}
+#fl div{display:flex;justify-content:space-between;font-size:19px;padding:9px 2px;border-bottom:2px solid #e8edfb}#ff{font-size:20px;line-height:1.4;margin:16px 0 10px}#fm{display:inline-block;background:#fff0bd;border-radius:12px;padding:8px 14px;font-weight:800;font-size:18px;margin-bottom:10px}#fb{margin:0 -6px}
+#roupa{background:none;justify-content:flex-end;pointer-events:none}#roupa .cx{pointer-events:auto;width:min(470px,48vw);margin-right:14px;padding:20px}
+#abas{display:flex;flex-wrap:wrap;margin-bottom:12px}.aba{background:#e8edfb;border-radius:12px;padding:11px 12px;margin:3px;font-size:15px}.aba.on{background:#16264d;color:#fff}
+#artigos{display:flex;flex-wrap:wrap}.art{width:92px;min-height:82px;border-radius:16px;background:#f1f4fd;border:4px solid transparent;margin:4px;padding:6px;font-size:14px}.art.on{border-color:#19a974}.art em{display:block;height:42px;border-radius:10px;border:2px solid rgba(22,38,77,.18)}.art i{display:block;font-style:normal;margin-top:5px}#dicar{font-size:16px;line-height:1.35;margin-top:8px;color:#a3400b;min-height:22px}
+#lmed{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px}.med{background:#f1f4fd;border-radius:16px;padding:12px 12px 10px 58px;position:relative;font-size:14px}.med.on{background:#fff0bd}.med u{position:absolute;left:14px;top:14px;font-size:30px;text-decoration:none}.med b{display:block;font-size:17px}.med p{height:9px;background:#d5ddf3;border-radius:5px;margin:7px 0 3px;overflow:hidden}.med s{display:block;height:100%;background:#19a974}
+#onc p{font-size:18px;line-height:1.4;margin:0 0 12px}#cod{font-size:62px;letter-spacing:14px;font-weight:900;text-align:center;background:#f1f4fd;border-radius:20px;padding:12px 0 12px 14px;margin:6px 0 14px}
+#oni{font:inherit;font-weight:900;font-size:32px;letter-spacing:8px;text-align:center;width:190px;border:4px solid #cfe0ff;border-radius:16px;padding:9px;text-transform:uppercase;color:#16264d;-webkit-user-select:text;user-select:text}#online hr{border:0;border-top:2px solid #e8edfb;margin:16px 0}#one{color:#a3400b}
+#adm{border-top:2px solid #e8edfb;margin-top:14px;padding-top:12px}.jog{display:flex;align-items:center;flex-wrap:wrap;background:#f1f4fd;border-radius:14px;padding:9px 12px;margin-bottom:7px;font-size:17px;font-weight:700;width:100%;text-align:left;border:4px solid transparent}.jog.on{border-color:#ffb703;background:#fff8e0}.jog small{margin-left:auto;font-size:14px;color:#4a5a85}
+.chs{display:flex;flex-wrap:wrap;margin:0 -3px 8px}.ch{background:#e8edfb;border-radius:12px;padding:11px 13px;margin:3px;font-size:15px}.ch.on{background:#16264d;color:#fff}.ch.p{background:#ffe9a8}#adm h3{font-size:16px;margin:8px 0 4px}.lig{background:none;color:#4a5a85;font-size:15px;text-decoration:underline;padding:12px 4px}#admc{font:inherit;font-weight:800;font-size:20px;width:250px;border:4px solid #cfe0ff;border-radius:14px;padding:10px;text-transform:uppercase;-webkit-user-select:text;user-select:text}
+#reac{position:absolute;right:16px;top:84px;display:none;flex-direction:column}#reac button{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.88);font-size:25px;margin-bottom:7px}
+.painel #reac{visibility:hidden}
+#veu{position:absolute;top:0;left:0;right:0;bottom:0;background:#16264d;opacity:0;pointer-events:none;transition:opacity .3s}#veu.on{opacity:1}
+.painel .gb,.painel #dica,.painel #barra,.painel #hud,.painel #msg{visibility:hidden}
+@media(max-width:760px){#reac{top:118px;right:8px}#reac button{width:44px;height:44px}.ico{width:42px;height:46px;font-size:19px;margin-left:4px}.pil{height:46px;font-size:18px;padding:0 11px}#topo{padding:9px}#hud{top:64px;font-size:15px;padding:9px 13px}#msg{top:112px;font-size:16px}#barra{max-width:97vw;bottom:176px}#bsalto{width:96px;height:96px;right:20px}#bacao{right:126px;width:82px;height:82px}#ltorres,#lmed{grid-template-columns:1fr}#roupa{align-items:flex-end}#roupa .cx{width:100%;margin:0;max-height:52vh;border-radius:28px 28px 0 0}h2{font-size:25px}#dica{left:26px;bottom:30px}}
+@media(max-height:480px){#inicio h1{font-size:60px}#inicio p{margin:8px}#barra{max-width:calc(100vw - 330px)}.fer{min-height:40px;padding:2px 7px}.fer b{font-size:15px}#bsalto{width:92px;height:92px;bottom:20px}#bacao{right:138px}#dica{bottom:20px;width:100px;height:100px}}
+</style></head><body data-m="praca">
+<canvas id="c"></canvas>
+<div id="joy"><div id="joyp"></div></div><div id="dica"></div>
+<button class="gb" id="bacao" aria-label="Chutar">⚽</button><button class="gb" id="bsalto">Saltar</button>
+<div id="barra"><div id="ferr"></div><div id="blocos"></div></div>
+<div id="reac"></div><div id="balao"></div><div id="hud"></div><div id="msg"></div><div id="grande"></div>
+<div id="topo"><div><div class="pil">🪙&nbsp;<span id="nmoedas">0</span></div></div><div><button class="ico" id="bcasa" aria-label="Praça">🏠</button><button class="ico" id="bamigo" aria-label="Jogar com um amigo">👫</button><button class="ico" id="broupa" aria-label="Boneco">👕</button><button class="ico" id="bmed" aria-label="Medalhas">🏅</button><button class="ico" id="bsom" aria-label="Som">🔊</button></div></div>
+<div class="pn" id="inicio"><h1>Planeta<br><span>Bloco</span></h1><p>Cria o teu boneco, sobe às nuvens, marca golos e constrói a tua ilha.</p><div><button class="bot a" id="jogar">Jogar</button><button class="bot c" id="vestir">Criar boneco</button></div></div>
+<div class="pn" id="torres"><div class="cx"><h2>Torre das Nuvens</h2><button class="fechar" aria-label="Fechar">✕</button><div id="ltorres"></div></div></div>
+<div class="pn" id="fim"><div class="cx"><h2 id="ft"></h2><div id="fl"></div><p id="ff"></p><div id="fm"></div><div id="fb"></div></div></div>
+<div class="pn" id="roupa"><div class="cx"><h2>O teu boneco</h2><button class="fechar" aria-label="Fechar">✔</button><div id="abas"></div><div id="artigos"></div><p id="dicar"></p></div></div>
+<div class="pn" id="online"><div class="cx"><h2>Jogar com amigos</h2><button class="fechar" aria-label="Fechar">✕</button><div id="onc"></div></div></div>
+<div class="pn" id="medalhas"><div class="cx"><h2>Medalhas de esforço</h2><button class="fechar" aria-label="Fechar">✕</button><div id="lmed"></div></div></div>
+<div id="veu"></div>
+<script src="three.min.js"></script><script src="nucleo.js"></script><script src="boneco.js"></script><script src="mundos.js"></script><script src="mundos2.js"></script><script src="construir.js"></script><script src="jogo.js"></script><script src="online.js"></script>
+</body></html>
